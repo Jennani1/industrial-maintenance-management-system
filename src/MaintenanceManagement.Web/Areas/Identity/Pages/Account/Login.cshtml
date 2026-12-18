@@ -1,0 +1,90 @@
+@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <div class="auth-header">
+            <div class="auth-logo">IMMS</div>
+            <h1>Welcome back</h1>
+            <p>Sign in to your maintenance management system.</p>
+        </div>
+
+        <form id="account" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger" role="alert">
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email"
+                       class="form-label">Email address</label>
+
+                <input asp-for="Input.Email"
+                       class="form-control"
+                       autocomplete="username"
+                       placeholder="Enter your email"
+                       aria-required="true" />
+
+                <span asp-validation-for="Input.Email"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password"
+                       class="form-label">Password</label>
+
+                <input asp-for="Input.Password"
+                       class="form-control"
+                       autocomplete="current-password"
+                       placeholder="Enter your password"
+                       aria-required="true" />
+
+                <span asp-validation-for="Input.Password"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="Input.RememberMe"
+                       class="form-check-input" />
+
+                <label asp-for="Input.RememberMe"
+                       class="form-check-label">
+                    Remember me
+                </label>
+            </div>
+
+            <button id="login-submit"
+                    type="submit"
+                    class="btn btn-primary auth-button">
+                Sign in
+            </button>
+
+            <div class="auth-links">
+                <p>
+                    Don't have an account?
+                    <a asp-page="./Register"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+                        Register
+                    </a>
+                </p>
+            </div>
+
+        </form>
+
+        <div class="auth-footer">
+            Industrial Maintenance Management System
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
