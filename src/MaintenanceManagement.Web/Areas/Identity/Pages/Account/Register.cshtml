@@ -1,0 +1,103 @@
+@page
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <div class="auth-header">
+            <div class="auth-logo">IMMS</div>
+            <h1>Create an account</h1>
+            <p>Register to access the maintenance management system.</p>
+        </div>
+
+        <form id="registerForm"
+              asp-route-returnUrl="@Model.ReturnUrl"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger" role="alert">
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email"
+                       class="form-label">Email address</label>
+
+                <input asp-for="Input.Email"
+                       class="form-control"
+                       autocomplete="username"
+                       placeholder="Enter your email"
+                       aria-required="true" />
+
+                <span asp-validation-for="Input.Email"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password"
+                       class="form-label">Password</label>
+
+                <input asp-for="Input.Password"
+                       class="form-control"
+                       autocomplete="new-password"
+                       placeholder="Create a password"
+                       aria-required="true"
+                       aria-describedby="password-requirements" />
+
+                <span asp-validation-for="Input.Password"
+                      class="text-danger"></span>
+
+                <div id="password-requirements"
+                     class="form-text">
+                    Use at least 8 characters, including an uppercase
+                    letter, a lowercase letter, a number and a special character.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Input.ConfirmPassword"
+                       class="form-label">Confirm password</label>
+
+                <input asp-for="Input.ConfirmPassword"
+                       class="form-control"
+                       autocomplete="new-password"
+                       placeholder="Confirm your password"
+                       aria-required="true" />
+
+                <span asp-validation-for="Input.ConfirmPassword"
+                      class="text-danger"></span>
+            </div>
+
+            <button id="registerSubmit"
+                    type="submit"
+                    class="btn btn-primary auth-button">
+                Create account
+            </button>
+
+            <div class="auth-links">
+                <p>
+                    Already have an account?
+                    <a asp-page="./Login"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+                        Sign in
+                    </a>
+                </p>
+            </div>
+
+        </form>
+
+        <div class="auth-footer">
+            Industrial Maintenance Management System
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
