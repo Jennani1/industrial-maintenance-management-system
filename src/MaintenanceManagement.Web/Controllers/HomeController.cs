@@ -2,10 +2,12 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MaintenanceManagement.Web.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
+using MaintenanceManagement.Web.Models;
 
 namespace MaintenanceManagement.Web.Controllers;
 
-[Authorize]
+[Authorize(Roles = AppRoles.Administrator + "," + AppRoles.Technician)]
 public class HomeController : Controller
 {
     public IActionResult Index()

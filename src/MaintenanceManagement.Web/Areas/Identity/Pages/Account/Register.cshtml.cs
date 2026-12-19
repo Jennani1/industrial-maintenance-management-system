@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 using MaintenanceManagement.Web.Data;
+using MaintenanceManagement.Web.Models;
 
 namespace MaintenanceManagement.Web.Areas.Identity.Pages.Account;
 
@@ -120,6 +121,26 @@ public class RegisterModel : PageModel
 
             if (result.Succeeded)
             {
+                var roleResult = await _userManager.AddToRoleAsync(
+                    user, AppRoles.Technician);
+
+                if (!roleResult.Succeeded)
+                {
+                    var deleteResult = await _userManager.DeleteAsync(user);
+
+                    if (!deleteResult.Succeeded)
+                    {
+                        throw new InvalidOperationException(
+                            "Failed to remove incomplete user account.");
+                    }
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Unable to assign user role.");
+
+                    return Page();
+                }
+
                 _logger.LogInformation("User created a new account with password.");
 
                 var userId = await _userManager.GetUserIdAsync(user);
