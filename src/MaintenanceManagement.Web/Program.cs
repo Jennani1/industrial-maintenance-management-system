@@ -34,11 +34,26 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.AllowedForNewUsers = true;
 })
+.AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Seed application roles and development administrator
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.SeedRolesAsync(
+        scope.ServiceProvider);
+
+    if (app.Environment.IsDevelopment())
+    {
+        await IdentitySeeder.SeedAdminAsync(
+            scope.ServiceProvider,
+            app.Configuration);
+    }
+}
 
 // HTTP request pipeline
 if (app.Environment.IsDevelopment())
