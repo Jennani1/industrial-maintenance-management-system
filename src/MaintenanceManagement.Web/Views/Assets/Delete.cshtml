@@ -1,0 +1,181 @@
+@using MaintenanceManagement.Web.Models
+@model Asset
+
+@{
+    ViewData["Title"] = "Delete Asset";
+
+    var statusText = Model.Status switch
+    {
+        AssetStatus.Operational => "Operational",
+        AssetStatus.UnderMaintenance => "Under Maintenance",
+        AssetStatus.OutOfService => "Out of Service",
+        AssetStatus.Decommissioned => "Decommissioned",
+        _ => "Unknown"
+    };
+
+    var statusClass = Model.Status switch
+    {
+        AssetStatus.Operational => "status-operational",
+        AssetStatus.UnderMaintenance => "status-maintenance",
+        AssetStatus.OutOfService => "status-out-of-service",
+        AssetStatus.Decommissioned => "status-decommissioned",
+        _ => "status-decommissioned"
+    };
+}
+
+<div class="asset-page-header">
+
+    <div>
+        <h1>Delete Asset</h1>
+        <p class="text-muted">
+            Permanently remove equipment from the maintenance system.
+        </p>
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+        Back to Asset Register
+    </a>
+
+</div>
+
+<div class="asset-panel">
+
+    <div class="asset-delete-warning" role="alert">
+
+        <h2>Confirm Asset Deletion</h2>
+
+        <p>
+            Are you sure you want to permanently delete
+            <strong>@Model.Name</strong>?
+        </p>
+
+        <p>
+            This action cannot be undone. All information associated
+            with this asset record will be permanently removed.
+        </p>
+
+    </div>
+
+    <div class="asset-details-header">
+
+        <div>
+            <h2>@Model.Name</h2>
+            <p class="text-muted">
+                Asset Number: @Model.AssetNumber
+            </p>
+        </div>
+
+        <span class="asset-status @statusClass">
+            @statusText
+        </span>
+
+    </div>
+
+    <section class="asset-form-section">
+
+        <h2>Asset Information</h2>
+
+        <dl class="asset-details-grid">
+
+            <div class="asset-detail-item">
+                <dt>Asset Name</dt>
+                <dd>@Model.Name</dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Asset Number</dt>
+                <dd>@Model.AssetNumber</dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Category</dt>
+                <dd>@Model.Category</dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Location</dt>
+                <dd>@Model.Location</dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Manufacturer</dt>
+                <dd>
+                    @(string.IsNullOrWhiteSpace(Model.Manufacturer)
+                        ? "Not specified"
+                        : Model.Manufacturer)
+                </dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Serial Number</dt>
+                <dd>
+                    @(string.IsNullOrWhiteSpace(Model.SerialNumber)
+                        ? "Not specified"
+                        : Model.SerialNumber)
+                </dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Current Status</dt>
+                <dd>
+                    <span class="asset-status @statusClass">
+                        @statusText
+                    </span>
+                </dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Registration Date (UTC)</dt>
+                <dd>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+            </div>
+
+        </dl>
+
+    </section>
+
+    <div class="asset-delete-notice">
+
+        <h2>Alternative to Deletion</h2>
+
+        <p>
+            If the equipment is no longer in use, consider changing
+            its status to Decommissioned instead of permanently
+            deleting the asset.
+        </p>
+
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-outline-secondary">
+            Edit Asset Status
+        </a>
+
+    </div>
+
+    <form asp-action="Delete"
+          asp-route-id="@Model.Id"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"
+             role="alert"></div>
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="asset-form-actions">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="btn btn-danger">
+                Delete Asset
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
