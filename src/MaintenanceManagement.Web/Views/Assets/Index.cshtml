@@ -1,0 +1,210 @@
+@using MaintenanceManagement.Web.Models
+@model IEnumerable<Asset>
+
+@{
+    ViewData["Title"] = "Asset Register";
+
+    var isAdmin = User.IsInRole(AppRoles.Administrator);
+    var currentStatus = ViewData["CurrentStatus"] as AssetStatus?;
+}
+
+<div class="asset-page-header">
+    <div>
+        <h1>Asset Register</h1>
+        <p class="text-muted">
+            Monitor and manage industrial equipment across your organization.
+        </p>
+    </div>
+
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            + Add Asset
+        </a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="status">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="asset-panel">
+
+    <form asp-action="Index" method="get" class="asset-filter">
+
+        <div class="asset-search">
+            <label for="searchString" class="form-label">
+                Search assets
+            </label>
+
+            <input type="search"
+                   id="searchString"
+                   name="searchString"
+                   value="@ViewData["CurrentFilter"]"
+                   class="form-control"
+                   placeholder="Name, asset number, category or location" />
+        </div>
+
+        <div class="asset-status-filter">
+            <label for="status" class="form-label">
+                Status
+            </label>
+
+            <select id="status"
+                    name="status"
+                    class="form-select">
+
+                <option value="">All statuses</option>
+
+                @foreach (var status in Enum.GetValues<AssetStatus>())
+                {
+                    var statusLabel = status switch
+                    {
+                        AssetStatus.UnderMaintenance => "Under Maintenance",
+                        AssetStatus.OutOfService => "Out of Service",
+                        _ => status.ToString()
+                    };
+
+                    <option value="@status"
+                            selected="@(currentStatus == status)">
+                        @statusLabel
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="asset-filter-actions">
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Reset
+            </a>
+        </div>
+
+    </form>
+
+    @if (Model.Any())
+    {
+        <div class="asset-table-header">
+            <h2>Equipment</h2>
+            <span class="text-muted">
+                @Model.Count() asset(s) found
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table asset-table align-middle">
+
+                <caption class="visually-hidden">
+                    Registered industrial equipment
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Asset Number</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var statusClass = item.Status switch
+                        {
+                            AssetStatus.Operational => "status-operational",
+                            AssetStatus.UnderMaintenance => "status-maintenance",
+                            AssetStatus.OutOfService => "status-out-of-service",
+                            AssetStatus.Decommissioned => "status-decommissioned",
+                            _ => "status-decommissioned"
+                        };
+
+                        var statusLabel = item.Status switch
+                        {
+                            AssetStatus.UnderMaintenance => "Under Maintenance",
+                            AssetStatus.OutOfService => "Out of Service",
+                            _ => item.Status.ToString()
+                        };
+
+                        <tr>
+                            <td>
+                                <strong>@item.AssetNumber</strong>
+                            </td>
+
+                            <td>@item.Name</td>
+                            <td>@item.Category</td>
+                            <td>@item.Location</td>
+
+                            <td>
+                                <span class="asset-status @statusClass">
+                                    @statusLabel
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="asset-actions">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       aria-label="View details for @item.Name"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Details
+                                    </a>
+
+                                    @if (isAdmin)
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           aria-label="Edit @item.Name"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           aria-label="Delete @item.Name"
+                                           class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </a>
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="asset-empty-state">
+            <h2>No assets found</h2>
+
+            <p class="text-muted">
+                No equipment matches the current search or filter.
+            </p>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Clear filters
+            </a>
+
+            @if (isAdmin)
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    Add Asset
+                </a>
+            }
+        </div>
+    }
+
+</div>

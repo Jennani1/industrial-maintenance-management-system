@@ -1,0 +1,208 @@
+@using MaintenanceManagement.Web.Models
+@model Asset
+
+@{
+    ViewData["Title"] = "Add Asset";
+}
+
+<div class="asset-page-header">
+    <div>
+        <h1>Add Asset</h1>
+        <p class="text-muted">
+            Register new industrial equipment in the maintenance system.
+        </p>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        Back to Asset Register
+    </a>
+</div>
+
+<div class="asset-panel">
+
+    <form asp-action="Create" method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"
+             role="alert"></div>
+
+        <p class="text-muted">
+            Fields marked with * are required.
+        </p>
+
+        <!-- Basic Information -->
+
+        <section class="asset-form-section">
+
+            <h2>Basic Information</h2>
+
+            <p class="text-muted">
+                Enter the primary identification details of the equipment.
+            </p>
+
+            <div class="asset-form-grid">
+
+                <div class="asset-form-field">
+                    <label asp-for="Name" class="form-label">
+                        Asset Name *
+                    </label>
+                    <input asp-for="Name"
+                           class="form-control"
+                           placeholder="e.g. Hydraulic Pump" />
+                    <span asp-validation-for="Name"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="asset-form-field">
+                    <label asp-for="AssetNumber" class="form-label">
+                        Asset Number *
+                    </label>
+                    <input asp-for="AssetNumber"
+                           class="form-control"
+                           placeholder="e.g. AST-001" />
+                    <span asp-validation-for="AssetNumber"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="asset-form-field">
+                    <label asp-for="Category" class="form-label">
+                        Category *
+                    </label>
+                    <input asp-for="Category"
+                           class="form-control"
+                           placeholder="e.g. Mechanical Equipment" />
+                    <span asp-validation-for="Category"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="asset-form-field">
+                    <label asp-for="Location" class="form-label">
+                        Location *
+                    </label>
+                    <input asp-for="Location"
+                           class="form-control"
+                           placeholder="e.g. Production Hall A" />
+                    <span asp-validation-for="Location"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Technical Information -->
+
+        <section class="asset-form-section">
+
+            <h2>Technical Information</h2>
+
+            <p class="text-muted">
+                Provide additional technical details about the equipment.
+            </p>
+
+            <div class="asset-form-grid">
+
+                <div class="asset-form-field">
+                    <label asp-for="Manufacturer" class="form-label">
+                        Manufacturer
+                    </label>
+                    <input asp-for="Manufacturer"
+                           class="form-control"
+                           placeholder="e.g. Siemens" />
+                    <span asp-validation-for="Manufacturer"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="asset-form-field">
+                    <label asp-for="SerialNumber" class="form-label">
+                        Serial Number
+                    </label>
+                    <input asp-for="SerialNumber"
+                           class="form-control"
+                           placeholder="e.g. SN-2026-001" />
+                    <span asp-validation-for="SerialNumber"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="asset-form-field">
+                    <label asp-for="InstallationDate" class="form-label">
+                        Installation Date
+                    </label>
+                    <input asp-for="InstallationDate"
+                           type="date"
+                           class="form-control" />
+                    <span asp-validation-for="InstallationDate"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Operational Information -->
+
+        <section class="asset-form-section">
+
+            <h2>Operational Information</h2>
+
+            <p class="text-muted">
+                Define the current operational condition of the equipment.
+            </p>
+
+            <div class="asset-form-grid">
+
+                <div class="asset-form-field">
+                    <label asp-for="Status" class="form-label">
+                        Status *
+                    </label>
+
+                    <select asp-for="Status" class="form-select">
+                        <option value="Operational">Operational</option>
+                        <option value="UnderMaintenance">Under Maintenance</option>
+                        <option value="OutOfService">Out of Service</option>
+                        <option value="Decommissioned">Decommissioned</option>
+                    </select>
+
+                    <span asp-validation-for="Status"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="asset-form-field asset-form-full">
+                    <label asp-for="Description" class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Enter additional information about the equipment."></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="asset-form-actions">
+
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Save Asset
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

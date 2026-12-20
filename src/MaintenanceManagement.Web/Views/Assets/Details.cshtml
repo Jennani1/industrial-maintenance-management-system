@@ -1,0 +1,197 @@
+@using MaintenanceManagement.Web.Models
+@model Asset
+
+@{
+    ViewData["Title"] = "Asset Details";
+
+    var isAdmin = User.IsInRole(AppRoles.Administrator);
+
+    var statusText = Model.Status switch
+    {
+        AssetStatus.Operational => "Operational",
+        AssetStatus.UnderMaintenance => "Under Maintenance",
+        AssetStatus.OutOfService => "Out of Service",
+        AssetStatus.Decommissioned => "Decommissioned",
+        _ => "Unknown"
+    };
+
+    var statusClass = Model.Status switch
+    {
+        AssetStatus.Operational => "status-operational",
+        AssetStatus.UnderMaintenance => "status-maintenance",
+        AssetStatus.OutOfService => "status-out-of-service",
+        AssetStatus.Decommissioned => "status-decommissioned",
+        _ => "status-decommissioned"
+    };
+}
+
+<div class="asset-page-header">
+
+    <div>
+        <h1>@Model.Name</h1>
+        <p class="text-muted">
+            Asset Number: @Model.AssetNumber
+        </p>
+    </div>
+
+    <div class="asset-actions">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Asset Register
+        </a>
+
+        @if (isAdmin)
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Edit Asset
+            </a>
+        }
+
+    </div>
+
+</div>
+
+<div class="asset-panel">
+
+    <div class="asset-details-header">
+
+        <div>
+            <h2>Equipment Overview</h2>
+            <p class="text-muted">
+                View registered equipment information and operational status.
+            </p>
+        </div>
+
+        <span class="asset-status @statusClass">
+            @statusText
+        </span>
+
+    </div>
+
+    <!-- Basic Information -->
+
+    <section class="asset-form-section">
+
+        <h2>Basic Information</h2>
+
+        <dl class="asset-details-grid">
+
+            <div class="asset-detail-item">
+                <dt>Asset Name</dt>
+                <dd>@Model.Name</dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Asset Number</dt>
+                <dd>@Model.AssetNumber</dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Category</dt>
+                <dd>@Model.Category</dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Location</dt>
+                <dd>@Model.Location</dd>
+            </div>
+
+        </dl>
+
+    </section>
+
+    <!-- Technical Information -->
+
+    <section class="asset-form-section">
+
+        <h2>Technical Information</h2>
+
+        <dl class="asset-details-grid">
+
+            <div class="asset-detail-item">
+                <dt>Manufacturer</dt>
+                <dd>
+                    @(string.IsNullOrWhiteSpace(Model.Manufacturer)
+                        ? "Not specified"
+                        : Model.Manufacturer)
+                </dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Serial Number</dt>
+                <dd>
+                    @(string.IsNullOrWhiteSpace(Model.SerialNumber)
+                        ? "Not specified"
+                        : Model.SerialNumber)
+                </dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Installation Date</dt>
+                <dd>
+                    @(Model.InstallationDate?.ToString("yyyy-MM-dd")
+                        ?? "Not specified")
+                </dd>
+            </div>
+
+        </dl>
+
+    </section>
+
+    <!-- Operational Information -->
+
+    <section class="asset-form-section">
+
+        <h2>Operational Information</h2>
+
+        <dl class="asset-details-grid">
+
+            <div class="asset-detail-item">
+                <dt>Current Status</dt>
+                <dd>
+                    <span class="asset-status @statusClass">
+                        @statusText
+                    </span>
+                </dd>
+            </div>
+
+            <div class="asset-detail-item">
+                <dt>Registration Date (UTC)</dt>
+                <dd>@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+            </div>
+
+            <div class="asset-detail-item asset-form-full">
+                <dt>Description</dt>
+                <dd class="asset-description">
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "No description provided."
+                        : Model.Description)
+                </dd>
+            </div>
+
+        </dl>
+
+    </section>
+
+    <div class="asset-form-actions">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Asset Register
+        </a>
+
+        @if (isAdmin)
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Edit Asset
+            </a>
+        }
+
+    </div>
+
+</div>
