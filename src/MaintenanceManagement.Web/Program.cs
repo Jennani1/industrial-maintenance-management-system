@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using MaintenanceManagement.Web.Data;
 
@@ -10,8 +11,18 @@ var connectionString = builder.Configuration
     ?? throw new InvalidOperationException(
         "Connection string 'DefaultConnection' not found.");
 
+var sqliteConnection = new SqliteConnectionStringBuilder(
+    connectionString);
+
+if (!Path.IsPathRooted(sqliteConnection.DataSource))
+{
+    sqliteConnection.DataSource = Path.GetFullPath(
+        sqliteConnection.DataSource,
+        builder.Environment.ContentRootPath);
+}
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(connectionString));
+    options.UseSqlite(sqliteConnection.ConnectionString));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -41,9 +52,22 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Seed application roles and development administrator
+// Log database location
+app.Logger.LogInformation(
+    "SQLite database location: {DatabasePath}",
+    sqliteConnection.DataSource);
+
+// Initialize database and seed application roles
 using (var scope = app.Services.CreateScope())
 {
+    if (app.Environment.IsDevelopment())
+    {
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        await dbContext.Database.MigrateAsync();
+    }
+
     await IdentitySeeder.SeedRolesAsync(
         scope.ServiceProvider);
 

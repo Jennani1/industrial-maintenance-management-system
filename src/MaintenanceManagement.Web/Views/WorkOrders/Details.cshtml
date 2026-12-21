@@ -1,0 +1,231 @@
+@using MaintenanceManagement.Web.Models
+@model WorkOrder
+
+@{
+    ViewData["Title"] = "Work Order Details";
+
+    var isAdmin = User.IsInRole(AppRoles.Administrator);
+
+    var canEdit = isAdmin &&
+        Model.Status != WorkOrderStatus.Completed &&
+        Model.Status != WorkOrderStatus.Cancelled;
+
+    var statusLabel = Model.Status == WorkOrderStatus.InProgress
+        ? "In Progress"
+        : Model.Status.ToString();
+
+    var statusClass = Model.Status switch
+    {
+        WorkOrderStatus.Open => "wo-open",
+        WorkOrderStatus.InProgress => "wo-in-progress",
+        WorkOrderStatus.Completed => "wo-completed",
+        WorkOrderStatus.Cancelled => "wo-cancelled",
+        _ => ""
+    };
+
+    var priorityClass = Model.Priority switch
+    {
+        WorkOrderPriority.Low => "wo-low",
+        WorkOrderPriority.Medium => "wo-medium",
+        WorkOrderPriority.High => "wo-high",
+        WorkOrderPriority.Critical => "wo-critical",
+        _ => ""
+    };
+}
+
+<div class="asset-page-header">
+    <div>
+        <h1>Work Order Details</h1>
+        <p>View maintenance information and work order progress.</p>
+    </div>
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        Back to Work Orders
+    </a>
+</div>
+
+<div class="asset-panel">
+
+    <div class="asset-details-header">
+
+        <div>
+            <p class="text-muted">
+                WO-@Model.Id.ToString("D4")
+            </p>
+
+            <h2>@Model.Title</h2>
+
+            <span class="wo-badge @statusClass">
+                @statusLabel
+            </span>
+
+            <span class="wo-badge @priorityClass">
+                @Model.Priority Priority
+            </span>
+        </div>
+
+        @if (canEdit)
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Edit Work Order
+            </a>
+        }
+
+    </div>
+
+    <section class="asset-form-section">
+
+        <h2>Work Order Information</h2>
+
+        <dl class="asset-details-grid">
+
+            <div>
+                <dt>Work Order ID</dt>
+                <dd>WO-@Model.Id.ToString("D4")</dd>
+            </div>
+
+            <div>
+                <dt>Maintenance Type</dt>
+                <dd>@Model.MaintenanceType</dd>
+            </div>
+
+            <div>
+                <dt>Priority</dt>
+                <dd>@Model.Priority</dd>
+            </div>
+
+            <div>
+                <dt>Status</dt>
+                <dd>@statusLabel</dd>
+            </div>
+
+        </dl>
+
+        <h3 class="h6">Description</h3>
+
+        <p class="asset-description">
+            @Model.Description
+        </p>
+
+    </section>
+
+    <section class="asset-form-section">
+
+        <h2>Associated Equipment</h2>
+
+        <dl class="asset-details-grid">
+
+            <div>
+                <dt>Asset Number</dt>
+                <dd>@Model.Asset.AssetNumber</dd>
+            </div>
+
+            <div>
+                <dt>Asset Name</dt>
+                <dd>
+                    <a asp-controller="Assets"
+                       asp-action="Details"
+                       asp-route-id="@Model.AssetId">
+                        @Model.Asset.Name
+                    </a>
+                </dd>
+            </div>
+
+            <div>
+                <dt>Category</dt>
+                <dd>@Model.Asset.Category</dd>
+            </div>
+
+            <div>
+                <dt>Location</dt>
+                <dd>@Model.Asset.Location</dd>
+            </div>
+
+        </dl>
+
+    </section>
+
+    <section class="asset-form-section">
+
+        <h2>Assignment and Scheduling</h2>
+
+        <dl class="asset-details-grid">
+
+            <div>
+                <dt>Assigned Technician</dt>
+                <dd>
+                    @(Model.AssignedTechnician?.Email
+                        ?? "Unassigned")
+                </dd>
+            </div>
+
+            <div>
+                <dt>Created By</dt>
+                <dd>
+                    @(Model.CreatedBy?.Email
+                        ?? "Not specified")
+                </dd>
+            </div>
+
+            <div>
+                <dt>Created At (UTC)</dt>
+                <dd>
+                    @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                </dd>
+            </div>
+
+            <div>
+                <dt>Due Date</dt>
+                <dd>
+                    @(Model.DueDate?.ToString("yyyy-MM-dd")
+                        ?? "Not scheduled")
+                </dd>
+            </div>
+
+            <div>
+                <dt>Completed At (UTC)</dt>
+                <dd>
+                    @(Model.CompletedAt?.ToString("yyyy-MM-dd HH:mm")
+                        ?? "Not completed")
+                </dd>
+            </div>
+
+        </dl>
+
+    </section>
+
+    <section class="asset-form-section">
+
+        <h2>Maintenance Documentation</h2>
+
+        <h3 class="h6">Completion Notes</h3>
+
+        <p class="asset-description">
+            @(string.IsNullOrWhiteSpace(Model.CompletionNotes)
+                ? "No completion notes have been recorded."
+                : Model.CompletionNotes)
+        </p>
+
+    </section>
+
+    <div class="asset-form-actions">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Work Orders
+        </a>
+
+        @if (canEdit)
+        {
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Edit Work Order
+            </a>
+        }
+
+    </div>
+
+</div>
