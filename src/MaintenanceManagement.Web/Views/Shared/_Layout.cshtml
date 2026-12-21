@@ -33,8 +33,9 @@
                 <a asp-controller="Assets" asp-action="Index">
                     Assets
                 </a>
-                <span class="nav-placeholder">Work Orders</span>
-                <span class="nav-placeholder">Maintenance Schedule</span>
+                <a asp-controller="WorkOrders" asp-action="Index">
+                    Work Orders
+                </a>                <span class="nav-placeholder">Maintenance Schedule</span>
                 <span class="nav-placeholder">Maintenance History</span>
 
                 @if (User.IsInRole(AppRoles.Administrator))

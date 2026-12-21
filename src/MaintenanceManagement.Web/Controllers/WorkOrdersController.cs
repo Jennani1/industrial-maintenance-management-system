@@ -1,0 +1,312 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using MaintenanceManagement.Web.Data;
+using MaintenanceManagement.Web.Models;
+
+namespace MaintenanceManagement.Web.Controllers;
+
+[Authorize(Roles = AppRoles.Administrator + "," + AppRoles.Technician)]
+public class WorkOrdersController : Controller
+{
+    private readonly ApplicationDbContext _context;
+    private readonly UserManager<IdentityUser> _userManager;
+    private readonly ILogger<WorkOrdersController> _logger;
+
+    public WorkOrdersController(
+        ApplicationDbContext context,
+        UserManager<IdentityUser> userManager,
+        ILogger<WorkOrdersController> logger)
+    {
+        _context = context;
+        _userManager = userManager;
+        _logger = logger;
+    }
+
+    // GET: WorkOrders
+    public async Task<IActionResult> Index()
+    {
+        var query = GetAccessibleWorkOrders();
+
+        var workOrders = await query
+            .OrderByDescending(w => w.CreatedAt)
+            .ToListAsync();
+
+        return View(workOrders);
+    }
+
+    // GET: WorkOrders/Details/5
+    public async Task<IActionResult> Details(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        var workOrder = await GetAccessibleWorkOrders()
+            .FirstOrDefaultAsync(w => w.Id == id);
+
+        if (workOrder == null)
+        {
+            return NotFound();
+        }
+
+        return View(workOrder);
+    }
+
+    // GET: WorkOrders/Create
+    [Authorize(Roles = AppRoles.Administrator)]
+    public async Task<IActionResult> Create()
+    {
+        await PopulateAssetsAsync();
+
+        return View(new WorkOrder());
+    }
+
+    // POST: WorkOrders/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Administrator)]
+    public async Task<IActionResult> Create(
+        [Bind("Title,Description,AssetId,DueDate")]
+        WorkOrder workOrder)
+    {
+        var userId = _userManager.GetUserId(User);
+
+        if (userId == null)
+        {
+            return Forbid();
+        }
+
+        ModelState.Remove(nameof(WorkOrder.Asset));
+        ModelState.Remove(nameof(WorkOrder.CreatedBy));
+        ModelState.Remove(nameof(WorkOrder.CreatedById));
+
+        workOrder.Title = workOrder.Title?.Trim() ?? string.Empty;
+        workOrder.Description =
+            workOrder.Description?.Trim() ?? string.Empty;
+
+        await ValidateWorkOrderAsync(workOrder);
+
+        if (!ModelState.IsValid)
+        {
+            await PopulateAssetsAsync(workOrder.AssetId);
+            return View(workOrder);
+        }
+
+        workOrder.CreatedById = userId;
+        workOrder.CreatedAt = DateTime.UtcNow;
+        workOrder.Status = WorkOrderStatus.Open;
+        workOrder.Priority = WorkOrderPriority.Medium;
+        workOrder.MaintenanceType = MaintenanceType.Corrective;
+
+        try
+        {
+            _context.WorkOrders.Add(workOrder);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation(
+                "Work order {WorkOrderId} created by {UserId}",
+                workOrder.Id,
+                userId);
+
+            TempData["SuccessMessage"] =
+                "Work order created successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        catch (DbUpdateException ex)
+        {
+            _logger.LogError(ex, "Failed to create work order.");
+
+            ModelState.AddModelError(
+                string.Empty,
+                "Unable to save the work order.");
+        }
+
+        await PopulateAssetsAsync(workOrder.AssetId);
+        return View(workOrder);
+    }
+
+    // GET: WorkOrders/Edit/5
+    [Authorize(Roles = AppRoles.Administrator)]
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        var workOrder = await _context.WorkOrders.FindAsync(id);
+
+        if (workOrder == null)
+        {
+            return NotFound();
+        }
+
+        if (workOrder.Status == WorkOrderStatus.Completed ||
+            workOrder.Status == WorkOrderStatus.Cancelled)
+        {
+            return BadRequest("This work order cannot be edited.");
+        }
+
+        await PopulateAssetsAsync(workOrder.AssetId);
+
+        return View(workOrder);
+    }
+
+    // POST: WorkOrders/Edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = AppRoles.Administrator)]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var workOrder = await _context.WorkOrders.FindAsync(id);
+
+        if (workOrder == null)
+        {
+            return NotFound();
+        }
+
+        if (workOrder.Status == WorkOrderStatus.Completed ||
+            workOrder.Status == WorkOrderStatus.Cancelled)
+        {
+            return BadRequest("This work order cannot be edited.");
+        }
+
+        var updated = await TryUpdateModelAsync(
+            workOrder,
+            "",
+            w => w.Title,
+            w => w.Description,
+            w => w.AssetId,
+            w => w.DueDate);
+
+        if (updated)
+        {
+            workOrder.Title =
+                workOrder.Title?.Trim() ?? string.Empty;
+
+            workOrder.Description =
+                workOrder.Description?.Trim() ?? string.Empty;
+
+            await ValidateWorkOrderAsync(workOrder);
+
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    await _context.SaveChangesAsync();
+
+                    _logger.LogInformation(
+                        "Work order {WorkOrderId} updated.",
+                        workOrder.Id);
+
+                    TempData["SuccessMessage"] =
+                        "Work order updated successfully.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Failed to update work order {WorkOrderId}.",
+                        id);
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Unable to update the work order.");
+                }
+            }
+        }
+
+        await PopulateAssetsAsync(workOrder.AssetId);
+
+        return View(workOrder);
+    }
+
+    // Restrict technicians to their assigned work orders
+    private IQueryable<WorkOrder> GetAccessibleWorkOrders()
+    {
+        var query = _context.WorkOrders
+            .AsNoTracking()
+            .Include(w => w.Asset)
+            .Include(w => w.AssignedTechnician)
+            .Include(w => w.CreatedBy)
+            .AsQueryable();
+
+        if (!User.IsInRole(AppRoles.Administrator))
+        {
+            var userId = _userManager.GetUserId(User);
+
+            query = query.Where(w =>
+                userId != null &&
+                w.AssignedTechnicianId == userId);
+        }
+
+        return query;
+    }
+
+    // Populate equipment dropdown
+    private async Task PopulateAssetsAsync(
+        int? selectedAssetId = null)
+    {
+        var assets = await _context.Assets
+            .AsNoTracking()
+            .Where(a =>
+                a.Status != AssetStatus.Decommissioned ||
+                a.Id == selectedAssetId)
+            .OrderBy(a => a.Name)
+            .Select(a => new
+            {
+                a.Id,
+                DisplayName = a.AssetNumber + " - " + a.Name
+            })
+            .ToListAsync();
+
+        ViewData["AssetId"] = new SelectList(
+            assets,
+            "Id",
+            "DisplayName",
+            selectedAssetId);
+    }
+
+    // Validate work order information
+    private async Task ValidateWorkOrderAsync(
+        WorkOrder workOrder)
+    {
+        if (string.IsNullOrWhiteSpace(workOrder.Title))
+        {
+            ModelState.AddModelError(
+                nameof(WorkOrder.Title),
+                "Title is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(workOrder.Description))
+        {
+            ModelState.AddModelError(
+                nameof(WorkOrder.Description),
+                "Description is required.");
+        }
+
+        var asset = await _context.Assets
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == workOrder.AssetId);
+
+        if (asset == null)
+        {
+            ModelState.AddModelError(
+                nameof(WorkOrder.AssetId),
+                "Please select a valid asset.");
+        }
+        else if (asset.Status == AssetStatus.Decommissioned)
+        {
+            ModelState.AddModelError(
+                nameof(WorkOrder.AssetId),
+                "Work orders cannot be saved for decommissioned assets.");
+        }
+    }
+}
