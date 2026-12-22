@@ -75,6 +75,31 @@
             <div class="asset-form-grid">
 
                 <div class="asset-form-field">
+
+                    <label asp-for="MaintenanceType" class="form-label">
+                        Maintenance Type *
+                    </label>
+
+                    <select asp-for="MaintenanceType"
+                            class="form-select"
+                            required>
+
+                        <option value="Preventive">Preventive Maintenance</option>
+                        <option value="Corrective">Corrective Maintenance</option>
+
+                    </select>
+
+                    <span asp-validation-for="MaintenanceType"
+                          class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Select preventive maintenance for planned servicing
+                        or corrective maintenance for existing equipment issues.
+                    </small>
+
+                </div>
+
+                <div class="asset-form-field">
                     <label asp-for="AssetId" class="form-label">
                         Associated Asset *
                     </label>
@@ -113,10 +138,6 @@
 
             <div class="wo-default-settings">
 
-                <div class="wo-setting">
-                    <span>Maintenance Type</span>
-                    <strong>Corrective</strong>
-                </div>
 
                 <div class="wo-setting">
                     <span>Priority</span>

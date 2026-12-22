@@ -3,10 +3,15 @@
 
 @{
     ViewData["Title"] = "Work Order Register";
+
     var isAdmin = User.IsInRole(AppRoles.Administrator);
+
+    var currentMaintenanceType =
+        ViewData["CurrentMaintenanceType"] as MaintenanceType?;
 }
 
 <div class="asset-page-header">
+
     <div>
         <h1>Work Order Register</h1>
         <p>Manage and monitor industrial maintenance work orders.</p>
@@ -14,36 +19,97 @@
 
     @if (isAdmin)
     {
-        <a asp-action="Create" class="btn btn-primary">
-            + Create Work Order
+        <a asp-action="Create"
+           class="btn btn-primary">
+            Create Work Order
         </a>
     }
+
 </div>
 
 @if (TempData["SuccessMessage"] != null)
 {
-    <div class="alert alert-success" role="status">
+    <div class="alert alert-success"
+         role="status">
+
         @TempData["SuccessMessage"]
+
     </div>
 }
 
 <div class="asset-panel">
 
+    <form asp-action="Index"
+          method="get"
+          class="asset-filter">
+
+        <div class="asset-status-filter">
+
+            <label for="maintenanceType"
+                   class="form-label">
+                Maintenance Type
+            </label>
+
+            <select id="maintenanceType"
+                    name="maintenanceType"
+                    class="form-select">
+
+                <option value="">
+                    All Maintenance Types
+                </option>
+
+                <option value="0"
+                        selected="@(currentMaintenanceType == MaintenanceType.Preventive)">
+                    Preventive Maintenance
+                </option>
+
+                <option value="1"
+                        selected="@(currentMaintenanceType == MaintenanceType.Corrective)">
+                    Corrective Maintenance
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="asset-filter-actions">
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Filter
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Reset
+            </a>
+
+        </div>
+
+    </form>
+
     @if (Model.Any())
     {
         <div class="asset-table-header">
-            <h2>Work Orders</h2>
-            <span>@Model.Count() work order(s)</span>
+
+            <h2>Maintenance Work Orders</h2>
+
+            <span class="text-muted">
+                @Model.Count() work order(s)
+            </span>
+
         </div>
 
         <div class="table-responsive">
-            <table class="table asset-table align-middle">
+
+            <table class="table align-middle">
 
                 <caption class="visually-hidden">
                     Registered maintenance work orders
                 </caption>
 
                 <thead>
+
                     <tr>
                         <th scope="col">Order ID</th>
                         <th scope="col">Title</th>
@@ -54,9 +120,11 @@
                         <th scope="col">Due Date</th>
                         <th scope="col">Actions</th>
                     </tr>
+
                 </thead>
 
                 <tbody>
+
                     @foreach (var item in Model)
                     {
                         var statusClass = item.Status switch
@@ -82,31 +150,59 @@
                                 ? "In Progress"
                                 : item.Status.ToString();
 
+                        var maintenanceClass =
+                            item.MaintenanceType == MaintenanceType.Preventive
+                                ? "wo-preventive"
+                                : "wo-corrective";
+
                         <tr>
-                            <td>WO-@item.Id.ToString("D4")</td>
 
                             <td>
-                                <strong>@item.Title</strong>
+                                <strong>
+                                    WO-@item.Id.ToString("D4")
+                                </strong>
                             </td>
 
                             <td>
-                                @item.Asset.AssetNumber
+                                @item.Title
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    @item.Asset.AssetNumber
+                                </strong>
+
                                 <br />
-                                <small>@item.Asset.Name</small>
+
+                                <small class="text-muted">
+                                    @item.Asset.Name
+                                </small>
+
                             </td>
 
-                            <td>@item.MaintenanceType</td>
+                            <td>
+
+                                <span class="wo-badge @maintenanceClass">
+                                    @item.MaintenanceType
+                                </span>
+
+                            </td>
 
                             <td>
+
                                 <span class="wo-badge @priorityClass">
                                     @item.Priority
                                 </span>
+
                             </td>
 
                             <td>
+
                                 <span class="wo-badge @statusClass">
                                     @statusLabel
                                 </span>
+
                             </td>
 
                             <td>
@@ -115,49 +211,76 @@
                             </td>
 
                             <td>
-                                <a asp-action="Details"
-                                   asp-route-id="@item.Id"
-                                   class="btn btn-sm btn-outline-primary"
-                                   aria-label="View details for @item.Title">
-                                    Details
-                                </a>
 
-                                @if (isAdmin &&
-                                     item.Status != WorkOrderStatus.Completed &&
-                                     item.Status != WorkOrderStatus.Cancelled)
-                                {
-                                    <a asp-action="Edit"
+                                <div class="d-flex gap-2 flex-wrap">
+
+                                    <a asp-action="Details"
                                        asp-route-id="@item.Id"
-                                       class="btn btn-sm btn-outline-secondary"
-                                       aria-label="Edit @item.Title">
-                                        Edit
+                                       class="btn btn-sm btn-outline-primary"
+                                       aria-label="View details for work order @item.Id">
+                                        Details
                                     </a>
-                                }
+
+                                    @if (isAdmin &&
+                                         item.Status != WorkOrderStatus.Completed &&
+                                         item.Status != WorkOrderStatus.Cancelled)
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-secondary"
+                                           aria-label="Edit work order @item.Id">
+                                            Edit
+                                        </a>
+                                    }
+
+                                </div>
+
                             </td>
+
                         </tr>
                     }
+
                 </tbody>
 
             </table>
+
         </div>
     }
     else
     {
         <div class="asset-empty-state">
+
             <h2>No work orders found</h2>
 
-            @if (isAdmin)
+            @if (currentMaintenanceType.HasValue)
             {
-                <p>No maintenance work orders have been registered yet.</p>
+                <p>
+                    No work orders match the selected maintenance type.
+                </p>
 
-                <a asp-action="Create" class="btn btn-primary">
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Clear filters
+                </a>
+            }
+            else if (isAdmin)
+            {
+                <p>
+                    No maintenance work orders have been registered yet.
+                </p>
+
+                <a asp-action="Create"
+                   class="btn btn-primary">
                     Create Work Order
                 </a>
             }
             else
             {
-                <p>You currently have no assigned work orders.</p>
+                <p>
+                    You currently have no assigned work orders.
+                </p>
             }
+
         </div>
     }
 

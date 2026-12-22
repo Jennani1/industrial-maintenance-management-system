@@ -848,3 +848,18 @@ textarea:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+
+/* ========================================
+   Maintenance Type Badges
+   ======================================== */
+
+.wo-preventive {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.wo-corrective {
+
+    background-color: #ffedd5;
+    color: #9a3412;
+}
