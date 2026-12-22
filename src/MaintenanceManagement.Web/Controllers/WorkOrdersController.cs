@@ -26,9 +26,25 @@ public class WorkOrdersController : Controller
     }
 
     // GET: WorkOrders
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        MaintenanceType? maintenanceType)
     {
+        if (!ModelState.IsValid ||
+            (maintenanceType.HasValue &&
+             !Enum.IsDefined(maintenanceType.Value)))
+        {
+            return BadRequest("Invalid maintenance type.");
+        }
+
         var query = GetAccessibleWorkOrders();
+
+        if (maintenanceType.HasValue)
+        {
+            query = query.Where(w =>
+                w.MaintenanceType == maintenanceType.Value);
+        }
+
+        ViewData["CurrentMaintenanceType"] = maintenanceType;
 
         var workOrders = await query
             .OrderByDescending(w => w.CreatedAt)
@@ -70,7 +86,7 @@ public class WorkOrdersController : Controller
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Create(
-        [Bind("Title,Description,AssetId,DueDate")]
+        [Bind("Title,Description,AssetId,DueDate,MaintenanceType")]
         WorkOrder workOrder)
     {
         var userId = _userManager.GetUserId(User);
@@ -84,7 +100,9 @@ public class WorkOrdersController : Controller
         ModelState.Remove(nameof(WorkOrder.CreatedBy));
         ModelState.Remove(nameof(WorkOrder.CreatedById));
 
-        workOrder.Title = workOrder.Title?.Trim() ?? string.Empty;
+        workOrder.Title =
+            workOrder.Title?.Trim() ?? string.Empty;
+
         workOrder.Description =
             workOrder.Description?.Trim() ?? string.Empty;
 
@@ -93,6 +111,7 @@ public class WorkOrdersController : Controller
         if (!ModelState.IsValid)
         {
             await PopulateAssetsAsync(workOrder.AssetId);
+
             return View(workOrder);
         }
 
@@ -100,17 +119,16 @@ public class WorkOrdersController : Controller
         workOrder.CreatedAt = DateTime.UtcNow;
         workOrder.Status = WorkOrderStatus.Open;
         workOrder.Priority = WorkOrderPriority.Medium;
-        workOrder.MaintenanceType = MaintenanceType.Corrective;
 
         try
         {
             _context.WorkOrders.Add(workOrder);
+
             await _context.SaveChangesAsync();
 
             _logger.LogInformation(
-                "Work order {WorkOrderId} created by {UserId}",
-                workOrder.Id,
-                userId);
+                "Work order {WorkOrderId} created.",
+                workOrder.Id);
 
             TempData["SuccessMessage"] =
                 "Work order created successfully.";
@@ -119,14 +137,17 @@ public class WorkOrdersController : Controller
         }
         catch (DbUpdateException ex)
         {
-            _logger.LogError(ex, "Failed to create work order.");
+            _logger.LogError(
+                ex,
+                "Failed to create work order.");
 
             ModelState.AddModelError(
                 string.Empty,
-                "Unable to save the work order.");
+                "Unable to create the work order.");
         }
 
         await PopulateAssetsAsync(workOrder.AssetId);
+
         return View(workOrder);
     }
 
@@ -139,7 +160,8 @@ public class WorkOrdersController : Controller
             return NotFound();
         }
 
-        var workOrder = await _context.WorkOrders.FindAsync(id);
+        var workOrder = await _context.WorkOrders
+            .FindAsync(id);
 
         if (workOrder == null)
         {
@@ -149,7 +171,8 @@ public class WorkOrdersController : Controller
         if (workOrder.Status == WorkOrderStatus.Completed ||
             workOrder.Status == WorkOrderStatus.Cancelled)
         {
-            return BadRequest("This work order cannot be edited.");
+            return BadRequest(
+                "This work order cannot be edited.");
         }
 
         await PopulateAssetsAsync(workOrder.AssetId);
@@ -163,7 +186,8 @@ public class WorkOrdersController : Controller
     [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Edit(int id)
     {
-        var workOrder = await _context.WorkOrders.FindAsync(id);
+        var workOrder = await _context.WorkOrders
+            .FindAsync(id);
 
         if (workOrder == null)
         {
@@ -173,53 +197,57 @@ public class WorkOrdersController : Controller
         if (workOrder.Status == WorkOrderStatus.Completed ||
             workOrder.Status == WorkOrderStatus.Cancelled)
         {
-            return BadRequest("This work order cannot be edited.");
+            return BadRequest(
+                "This work order cannot be edited.");
         }
 
-        var updated = await TryUpdateModelAsync(
+        await TryUpdateModelAsync(
             workOrder,
             "",
             w => w.Title,
             w => w.Description,
             w => w.AssetId,
-            w => w.DueDate);
+            w => w.DueDate,
+            w => w.MaintenanceType);
 
-        if (updated)
+        // Navigation properties are not submitted
+        // through the edit form.
+        ModelState.Remove(nameof(WorkOrder.Asset));
+        ModelState.Remove(nameof(WorkOrder.CreatedBy));
+
+        workOrder.Title =
+            workOrder.Title?.Trim() ?? string.Empty;
+
+        workOrder.Description =
+            workOrder.Description?.Trim() ?? string.Empty;
+
+        await ValidateWorkOrderAsync(workOrder);
+
+        if (ModelState.IsValid)
         {
-            workOrder.Title =
-                workOrder.Title?.Trim() ?? string.Empty;
-
-            workOrder.Description =
-                workOrder.Description?.Trim() ?? string.Empty;
-
-            await ValidateWorkOrderAsync(workOrder);
-
-            if (ModelState.IsValid)
+            try
             {
-                try
-                {
-                    await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync();
 
-                    _logger.LogInformation(
-                        "Work order {WorkOrderId} updated.",
-                        workOrder.Id);
+                _logger.LogInformation(
+                    "Work order {WorkOrderId} updated.",
+                    workOrder.Id);
 
-                    TempData["SuccessMessage"] =
-                        "Work order updated successfully.";
+                TempData["SuccessMessage"] =
+                    "Work order updated successfully.";
 
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (DbUpdateException ex)
-                {
-                    _logger.LogError(
-                        ex,
-                        "Failed to update work order {WorkOrderId}.",
-                        id);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to update work order {WorkOrderId}.",
+                    id);
 
-                    ModelState.AddModelError(
-                        string.Empty,
-                        "Unable to update the work order.");
-                }
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Unable to update the work order.");
             }
         }
 
@@ -228,7 +256,7 @@ public class WorkOrdersController : Controller
         return View(workOrder);
     }
 
-    // Restrict technicians to their assigned work orders
+    // Resource-level authorization
     private IQueryable<WorkOrder> GetAccessibleWorkOrders()
     {
         var query = _context.WorkOrders
@@ -263,7 +291,8 @@ public class WorkOrdersController : Controller
             .Select(a => new
             {
                 a.Id,
-                DisplayName = a.AssetNumber + " - " + a.Name
+                DisplayName =
+                    a.AssetNumber + " - " + a.Name
             })
             .ToListAsync();
 
@@ -274,7 +303,7 @@ public class WorkOrdersController : Controller
             selectedAssetId);
     }
 
-    // Validate work order information
+    // Server-side validation
     private async Task ValidateWorkOrderAsync(
         WorkOrder workOrder)
     {
@@ -282,7 +311,7 @@ public class WorkOrdersController : Controller
         {
             ModelState.AddModelError(
                 nameof(WorkOrder.Title),
-                "Title is required.");
+                "Work order title is required.");
         }
 
         if (string.IsNullOrWhiteSpace(workOrder.Description))
@@ -292,21 +321,23 @@ public class WorkOrdersController : Controller
                 "Description is required.");
         }
 
-        var asset = await _context.Assets
-            .AsNoTracking()
-            .FirstOrDefaultAsync(a => a.Id == workOrder.AssetId);
-
-        if (asset == null)
+        if (!Enum.IsDefined(workOrder.MaintenanceType))
         {
             ModelState.AddModelError(
-                nameof(WorkOrder.AssetId),
-                "Please select a valid asset.");
+                nameof(WorkOrder.MaintenanceType),
+                "Please select a valid maintenance type.");
         }
-        else if (asset.Status == AssetStatus.Decommissioned)
+
+        var assetExists = await _context.Assets
+            .AnyAsync(a =>
+                a.Id == workOrder.AssetId &&
+                a.Status != AssetStatus.Decommissioned);
+
+        if (!assetExists)
         {
             ModelState.AddModelError(
                 nameof(WorkOrder.AssetId),
-                "Work orders cannot be saved for decommissioned assets.");
+                "Please select valid and active equipment.");
         }
     }
 }

@@ -10,14 +10,17 @@
 }
 
 <div class="asset-page-header">
+
     <div>
         <h1>Edit Work Order</h1>
         <p>Update maintenance work order WO-@Model.Id.ToString("D4").</p>
     </div>
 
-    <a asp-action="Index" class="btn btn-outline-secondary">
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
         Back to Work Orders
     </a>
+
 </div>
 
 <div class="asset-panel">
@@ -28,7 +31,7 @@
 
         <input type="hidden" asp-for="Id" />
 
-        <div asp-validation-summary="ModelOnly"
+        <div asp-validation-summary="All"
              class="text-danger"
              role="alert">
         </div>
@@ -86,6 +89,38 @@
 
                 <div class="asset-form-field">
 
+                    <label asp-for="MaintenanceType"
+                           class="form-label">
+                        Maintenance Type *
+                    </label>
+
+                    <select asp-for="MaintenanceType"
+                            class="form-select"
+                            required>
+
+                        <option value="0">
+                            Preventive Maintenance
+                        </option>
+
+                        <option value="1">
+                            Corrective Maintenance
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="MaintenanceType"
+                          class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Select preventive maintenance for planned
+                        servicing or corrective maintenance for
+                        existing equipment issues.
+                    </small>
+
+                </div>
+
+                <div class="asset-form-field">
+
                     <label asp-for="AssetId" class="form-label">
                         Associated Asset *
                     </label>
@@ -94,7 +129,11 @@
                             asp-items="ViewBag.AssetId"
                             class="form-select"
                             required>
-                        <option value="">Select equipment</option>
+
+                        <option value="">
+                            Select equipment
+                        </option>
+
                     </select>
 
                     <span asp-validation-for="AssetId"
@@ -128,11 +167,6 @@
             <div class="wo-default-settings">
 
                 <div class="wo-setting">
-                    <span>Maintenance Type</span>
-                    <strong>@Model.MaintenanceType</strong>
-                </div>
-
-                <div class="wo-setting">
                     <span>Priority</span>
                     <strong>@Model.Priority</strong>
                 </div>
@@ -144,6 +178,7 @@
 
                 <div class="wo-setting">
                     <span>Technician Assignment</span>
+
                     <strong>
                         @(Model.AssignedTechnicianId == null
                             ? "Unassigned"
