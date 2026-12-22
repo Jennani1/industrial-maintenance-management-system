@@ -1,0 +1,524 @@
+﻿@using MaintenanceManagement.Web.Models
+@model MaintenanceManagement.Web.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Administrator Dashboard";
+}
+
+<div class="asset-page-header">
+
+    <div>
+        <h1>Administrator Dashboard</h1>
+        <p>Monitor equipment, maintenance activities and operational performance.</p>
+    </div>
+
+    <span class="text-muted">
+        Last updated: @Model.LastUpdatedAt.ToString("yyyy-MM-dd HH:mm") UTC
+    </span>
+
+</div>
+
+<section class="admin-dashboard-section">
+
+    <h2>Maintenance Overview</h2>
+
+    <div class="admin-kpi-grid">
+
+        <a asp-controller="Assets"
+           asp-action="Index"
+           class="admin-kpi-card">
+
+            <span class="admin-kpi-label">Total Assets</span>
+            <strong>@Model.TotalAssets</strong>
+            <small>Registered equipment</small>
+
+        </a>
+
+        <a asp-controller="WorkOrders"
+           asp-action="Index"
+           asp-route-status="@WorkOrderStatus.Open"
+           class="admin-kpi-card admin-kpi-blue">
+
+            <span class="admin-kpi-label">Open Work Orders</span>
+            <strong>@Model.OpenWorkOrders</strong>
+            <small>Awaiting maintenance</small>
+
+        </a>
+
+        <a asp-controller="WorkOrders"
+           asp-action="Index"
+           asp-route-status="@WorkOrderStatus.InProgress"
+           class="admin-kpi-card admin-kpi-orange">
+
+            <span class="admin-kpi-label">In Progress</span>
+            <strong>@Model.InProgressWorkOrders</strong>
+            <small>Maintenance underway</small>
+
+        </a>
+
+        <a asp-controller="WorkOrders"
+           asp-action="Index"
+           asp-route-status="@WorkOrderStatus.Completed"
+           class="admin-kpi-card admin-kpi-green">
+
+            <span class="admin-kpi-label">Completed Work Orders</span>
+            <strong>@Model.CompletedWorkOrders</strong>
+            <small>Successfully completed</small>
+
+        </a>
+
+        <div class="admin-kpi-card admin-kpi-red">
+
+            <span class="admin-kpi-label">Overdue Maintenance</span>
+            <strong>@Model.OverdueWorkOrders</strong>
+            <small>Past scheduled due date</small>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="admin-dashboard-section">
+
+    <h2>Operational Performance</h2>
+
+    <div class="admin-performance-grid">
+
+        <div class="admin-kpi-card">
+
+            <span class="admin-kpi-label">Total Work Orders</span>
+            <strong>@Model.TotalWorkOrders</strong>
+            <small>All registered work orders</small>
+
+        </div>
+
+        <div class="admin-kpi-card admin-kpi-blue">
+
+            <span class="admin-kpi-label">Active Work Orders</span>
+            <strong>@Model.ActiveWorkOrders</strong>
+            <small>Open and in progress</small>
+
+        </div>
+
+        <div class="admin-kpi-card admin-kpi-orange">
+
+            <span class="admin-kpi-label">Unassigned Work Orders</span>
+            <strong>@Model.UnassignedWorkOrders</strong>
+            <small>Active orders awaiting assignment</small>
+
+        </div>
+
+        <div class="admin-kpi-card admin-kpi-green">
+
+            <span class="admin-kpi-label">Completion Rate</span>
+            <strong>@(Model.CompletionRate.ToString("0.0"))%</strong>
+            <small>Excluding cancelled work orders</small>
+
+        </div>
+
+    </div>
+
+</section>
+
+<div class="admin-dashboard-columns">
+
+    <section class="admin-dashboard-panel">
+
+        <h2>Equipment Status Overview</h2>
+
+        <p class="text-muted">
+            Current operational condition of registered equipment.
+        </p>
+
+        <div class="admin-stat-row">
+
+            <span class="asset-status status-operational">
+                Operational
+            </span>
+
+            <strong>@Model.OperationalAssets</strong>
+
+        </div>
+
+        <div class="admin-stat-row">
+
+            <span class="asset-status status-maintenance">
+                Under Maintenance
+            </span>
+
+            <strong>@Model.AssetsUnderMaintenance</strong>
+
+        </div>
+
+        <div class="admin-stat-row">
+
+            <span class="asset-status status-out-of-service">
+                Out of Service
+            </span>
+
+            <strong>@Model.OutOfServiceAssets</strong>
+
+        </div>
+
+        <div class="admin-stat-row">
+
+            <span class="asset-status status-decommissioned">
+                Decommissioned
+            </span>
+
+            <strong>@Model.DecommissionedAssets</strong>
+
+        </div>
+
+        <a asp-controller="Assets"
+           asp-action="Index"
+           class="btn btn-outline-primary mt-3">
+
+            View Asset Register
+
+        </a>
+
+    </section>
+
+    <section class="admin-dashboard-panel">
+
+        <h2>Priority Overview</h2>
+
+        <p class="text-muted">
+            Distribution of active work orders by urgency.
+        </p>
+
+        <div class="admin-stat-row">
+
+            <span class="wo-badge wo-critical">Critical</span>
+            <strong>@Model.CriticalPriorityWorkOrders</strong>
+
+        </div>
+
+        <div class="admin-stat-row">
+
+            <span class="wo-badge wo-high">High</span>
+            <strong>@Model.HighPriorityWorkOrders</strong>
+
+        </div>
+
+        <div class="admin-stat-row">
+
+            <span class="wo-badge wo-medium">Medium</span>
+            <strong>@Model.MediumPriorityWorkOrders</strong>
+
+        </div>
+
+        <div class="admin-stat-row">
+
+            <span class="wo-badge wo-low">Low</span>
+            <strong>@Model.LowPriorityWorkOrders</strong>
+
+        </div>
+
+        <a asp-controller="WorkOrders"
+           asp-action="Index"
+           class="btn btn-outline-primary mt-3">
+
+            View Work Orders
+
+        </a>
+
+    </section>
+
+</div>
+
+<section class="admin-dashboard-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>Recent Work Orders</h2>
+            <p class="text-muted">
+                The five most recently registered maintenance tasks.
+            </p>
+        </div>
+
+        <a asp-controller="WorkOrders"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+
+            View All
+
+        </a>
+
+    </div>
+
+    @if (Model.RecentWorkOrders.Any())
+    {
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <caption class="visually-hidden">
+                    Recently created work orders
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Order ID</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Equipment</th>
+                        <th scope="col">Priority</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Technician</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.RecentWorkOrders)
+                    {
+                        var priorityClass = item.Priority switch
+                        {
+                            WorkOrderPriority.Low => "wo-low",
+                            WorkOrderPriority.Medium => "wo-medium",
+                            WorkOrderPriority.High => "wo-high",
+                            WorkOrderPriority.Critical => "wo-critical",
+                            _ => ""
+                        };
+
+                        var statusClass = item.Status switch
+                        {
+                            WorkOrderStatus.Open => "wo-open",
+                            WorkOrderStatus.InProgress => "wo-in-progress",
+                            WorkOrderStatus.Completed => "wo-completed",
+                            WorkOrderStatus.Cancelled => "wo-cancelled",
+                            _ => ""
+                        };
+
+                        var statusLabel =
+                            item.Status == WorkOrderStatus.InProgress
+                                ? "In Progress"
+                                : item.Status.ToString();
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    WO-@item.Id.ToString("D4")
+                                </strong>
+                            </td>
+
+                            <td>@item.Title</td>
+
+                            <td>@item.Asset.Name</td>
+
+                            <td>
+                                <span class="wo-badge @priorityClass">
+                                    @item.Priority
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="wo-badge @statusClass">
+                                    @statusLabel
+                                </span>
+                            </td>
+
+                            <td>
+                                @(item.AssignedTechnician?.Email
+                                    ?? item.AssignedTechnician?.UserName
+                                    ?? "Unassigned")
+                            </td>
+
+                            <td>
+
+                                <a asp-controller="WorkOrders"
+                                   asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-primary"
+                                   aria-label="View details for @item.Title">
+
+                                    Details
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty-state">
+
+            <h3>No work orders registered</h3>
+
+            <p>
+                Create a work order to begin managing maintenance activities.
+            </p>
+
+        </div>
+    }
+
+</section>
+
+<section class="admin-dashboard-panel">
+
+    <div class="admin-panel-header">
+
+        <div>
+            <h2>Upcoming Maintenance</h2>
+            <p class="text-muted">
+                The five nearest scheduled preventive maintenance tasks.
+            </p>
+        </div>
+
+        <a asp-controller="WorkOrders"
+           asp-action="Index"
+           asp-route-maintenanceType="@MaintenanceType.Preventive"
+           class="btn btn-outline-primary">
+
+            View Preventive Maintenance
+
+        </a>
+
+    </div>
+
+    @if (Model.UpcomingMaintenance.Any())
+    {
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <caption class="visually-hidden">
+                    Upcoming preventive maintenance tasks
+                </caption>
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Order ID</th>
+                        <th scope="col">Maintenance Task</th>
+                        <th scope="col">Equipment</th>
+                        <th scope="col">Due Date</th>
+                        <th scope="col">Technician</th>
+                        <th scope="col">Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.UpcomingMaintenance)
+                    {
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    WO-@item.Id.ToString("D4")
+                                </strong>
+                            </td>
+
+                            <td>@item.Title</td>
+
+                            <td>@item.Asset.Name</td>
+
+                            <td>
+                                @(item.DueDate?.ToString("yyyy-MM-dd")
+                                    ?? "Not scheduled")
+                            </td>
+
+                            <td>
+                                @(item.AssignedTechnician?.Email
+                                    ?? item.AssignedTechnician?.UserName
+                                    ?? "Unassigned")
+                            </td>
+
+                            <td>
+
+                                <a asp-controller="WorkOrders"
+                                   asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-primary"
+                                   aria-label="View details for @item.Title">
+
+                                    Details
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty-state">
+
+            <h3>No upcoming maintenance</h3>
+
+            <p>
+                No active preventive maintenance tasks are currently scheduled.
+            </p>
+
+        </div>
+    }
+
+</section>
+
+<section class="admin-dashboard-panel">
+
+    <h2>Quick Actions</h2>
+
+    <p class="text-muted">
+        Quickly access frequently used maintenance management functions.
+    </p>
+
+    <div class="admin-quick-actions">
+
+        <a asp-controller="Assets"
+           asp-action="Create"
+           class="btn btn-primary">
+
+            Add New Asset
+
+        </a>
+
+        <a asp-controller="WorkOrders"
+           asp-action="Create"
+           class="btn btn-primary">
+
+            Create Work Order
+
+        </a>
+
+        <a asp-controller="Assets"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Manage Assets
+
+        </a>
+
+        <a asp-controller="WorkOrders"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Manage Work Orders
+
+        </a>
+
+    </div>
+
+</section>
