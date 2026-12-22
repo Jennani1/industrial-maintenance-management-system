@@ -27,7 +27,8 @@ public class WorkOrdersController : Controller
 
     // GET: WorkOrders
     public async Task<IActionResult> Index(
-        MaintenanceType? maintenanceType)
+        MaintenanceType? maintenanceType,
+        string? technicianId)
     {
         if (!ModelState.IsValid ||
             (maintenanceType.HasValue &&
@@ -44,7 +45,38 @@ public class WorkOrdersController : Controller
                 w.MaintenanceType == maintenanceType.Value);
         }
 
+        if (User.IsInRole(AppRoles.Administrator))
+        {
+            if (technicianId == "unassigned")
+            {
+                query = query.Where(w =>
+                    w.AssignedTechnicianId == null);
+            }
+            else if (!string.IsNullOrWhiteSpace(technicianId))
+            {
+                var technician =
+                    await _userManager.FindByIdAsync(technicianId);
+
+                if (technician == null ||
+                    !await _userManager.IsInRoleAsync(
+                        technician, AppRoles.Technician))
+                {
+                    return BadRequest("Invalid technician.");
+                }
+
+                query = query.Where(w =>
+                    w.AssignedTechnicianId == technicianId);
+            }
+
+            await PopulateTechniciansAsync(technicianId);
+        }
+        else if (!string.IsNullOrWhiteSpace(technicianId))
+        {
+            return Forbid();
+        }
+
         ViewData["CurrentMaintenanceType"] = maintenanceType;
+        ViewData["CurrentTechnicianId"] = technicianId;
 
         var workOrders = await query
             .OrderByDescending(w => w.CreatedAt)
@@ -77,6 +109,7 @@ public class WorkOrdersController : Controller
     public async Task<IActionResult> Create()
     {
         await PopulateAssetsAsync();
+        await PopulateTechniciansAsync();
 
         return View(new WorkOrder());
     }
@@ -86,7 +119,7 @@ public class WorkOrdersController : Controller
     [ValidateAntiForgeryToken]
     [Authorize(Roles = AppRoles.Administrator)]
     public async Task<IActionResult> Create(
-        [Bind("Title,Description,AssetId,DueDate,MaintenanceType")]
+        [Bind("Title,Description,AssetId,DueDate,MaintenanceType,AssignedTechnicianId")]
         WorkOrder workOrder)
     {
         var userId = _userManager.GetUserId(User);
@@ -100,17 +133,16 @@ public class WorkOrdersController : Controller
         ModelState.Remove(nameof(WorkOrder.CreatedBy));
         ModelState.Remove(nameof(WorkOrder.CreatedById));
 
-        workOrder.Title =
-            workOrder.Title?.Trim() ?? string.Empty;
-
-        workOrder.Description =
-            workOrder.Description?.Trim() ?? string.Empty;
+        NormalizeWorkOrder(workOrder);
 
         await ValidateWorkOrderAsync(workOrder);
 
         if (!ModelState.IsValid)
         {
             await PopulateAssetsAsync(workOrder.AssetId);
+
+            await PopulateTechniciansAsync(
+                workOrder.AssignedTechnicianId);
 
             return View(workOrder);
         }
@@ -148,6 +180,9 @@ public class WorkOrdersController : Controller
 
         await PopulateAssetsAsync(workOrder.AssetId);
 
+        await PopulateTechniciansAsync(
+            workOrder.AssignedTechnicianId);
+
         return View(workOrder);
     }
 
@@ -177,6 +212,9 @@ public class WorkOrdersController : Controller
 
         await PopulateAssetsAsync(workOrder.AssetId);
 
+        await PopulateTechniciansAsync(
+            workOrder.AssignedTechnicianId);
+
         return View(workOrder);
     }
 
@@ -201,6 +239,9 @@ public class WorkOrdersController : Controller
                 "This work order cannot be edited.");
         }
 
+        var previousTechnicianId =
+            workOrder.AssignedTechnicianId;
+
         await TryUpdateModelAsync(
             workOrder,
             "",
@@ -208,18 +249,15 @@ public class WorkOrdersController : Controller
             w => w.Description,
             w => w.AssetId,
             w => w.DueDate,
-            w => w.MaintenanceType);
+            w => w.MaintenanceType,
+            w => w.AssignedTechnicianId);
 
         // Navigation properties are not submitted
         // through the edit form.
         ModelState.Remove(nameof(WorkOrder.Asset));
         ModelState.Remove(nameof(WorkOrder.CreatedBy));
 
-        workOrder.Title =
-            workOrder.Title?.Trim() ?? string.Empty;
-
-        workOrder.Description =
-            workOrder.Description?.Trim() ?? string.Empty;
+        NormalizeWorkOrder(workOrder);
 
         await ValidateWorkOrderAsync(workOrder);
 
@@ -232,6 +270,14 @@ public class WorkOrdersController : Controller
                 _logger.LogInformation(
                     "Work order {WorkOrderId} updated.",
                     workOrder.Id);
+
+                if (previousTechnicianId !=
+                    workOrder.AssignedTechnicianId)
+                {
+                    _logger.LogInformation(
+                        "Technician assignment changed for work order {WorkOrderId}.",
+                        workOrder.Id);
+                }
 
                 TempData["SuccessMessage"] =
                     "Work order updated successfully.";
@@ -252,6 +298,9 @@ public class WorkOrdersController : Controller
         }
 
         await PopulateAssetsAsync(workOrder.AssetId);
+
+        await PopulateTechniciansAsync(
+            workOrder.AssignedTechnicianId);
 
         return View(workOrder);
     }
@@ -303,6 +352,47 @@ public class WorkOrdersController : Controller
             selectedAssetId);
     }
 
+    // Populate technician dropdown
+    private async Task PopulateTechniciansAsync(
+        string? selectedTechnicianId = null)
+    {
+        var technicians = await _userManager
+            .GetUsersInRoleAsync(AppRoles.Technician);
+
+        var technicianList = technicians
+            .OrderBy(t => t.Email)
+            .Select(t => new
+            {
+                t.Id,
+                DisplayName =
+                    t.Email ?? t.UserName ?? t.Id
+            })
+            .ToList();
+
+        ViewData["Technicians"] = new SelectList(
+            technicianList,
+            "Id",
+            "DisplayName",
+            selectedTechnicianId);
+    }
+
+    // Normalize user input
+    private static void NormalizeWorkOrder(
+        WorkOrder workOrder)
+    {
+        workOrder.Title =
+            workOrder.Title?.Trim() ?? string.Empty;
+
+        workOrder.Description =
+            workOrder.Description?.Trim() ?? string.Empty;
+
+        workOrder.AssignedTechnicianId =
+            string.IsNullOrWhiteSpace(
+                workOrder.AssignedTechnicianId)
+                ? null
+                : workOrder.AssignedTechnicianId.Trim();
+    }
+
     // Server-side validation
     private async Task ValidateWorkOrderAsync(
         WorkOrder workOrder)
@@ -338,6 +428,24 @@ public class WorkOrdersController : Controller
             ModelState.AddModelError(
                 nameof(WorkOrder.AssetId),
                 "Please select valid and active equipment.");
+        }
+
+        // Validate technician assignment
+        if (!string.IsNullOrWhiteSpace(
+            workOrder.AssignedTechnicianId))
+        {
+            var technician = await _userManager
+                .FindByIdAsync(
+                    workOrder.AssignedTechnicianId);
+
+            if (technician == null ||
+                !await _userManager.IsInRoleAsync(
+                    technician, AppRoles.Technician))
+            {
+                ModelState.AddModelError(
+                    nameof(WorkOrder.AssignedTechnicianId),
+                    "Please select a valid technician.");
+            }
         }
     }
 }

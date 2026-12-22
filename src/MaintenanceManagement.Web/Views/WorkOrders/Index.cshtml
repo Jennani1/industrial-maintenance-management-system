@@ -8,13 +8,32 @@
 
     var currentMaintenanceType =
         ViewData["CurrentMaintenanceType"] as MaintenanceType?;
+
+    var currentTechnicianId =
+        ViewData["CurrentTechnicianId"] as string;
+
+    var hasActiveFilters =
+        currentMaintenanceType.HasValue ||
+        !string.IsNullOrWhiteSpace(currentTechnicianId);
 }
 
 <div class="asset-page-header">
 
     <div>
         <h1>Work Order Register</h1>
-        <p>Manage and monitor industrial maintenance work orders.</p>
+
+        @if (isAdmin)
+        {
+            <p>
+                Manage, assign and monitor industrial maintenance work orders.
+            </p>
+        }
+        else
+        {
+            <p>
+                View your assigned maintenance work orders.
+            </p>
+        }
     </div>
 
     @if (isAdmin)
@@ -72,6 +91,46 @@
 
         </div>
 
+        @if (isAdmin)
+        {
+            <div class="asset-status-filter">
+
+                <label for="technicianId"
+                       class="form-label">
+                    Assigned Technician
+                </label>
+
+                <select id="technicianId"
+                        name="technicianId"
+                        class="form-select">
+
+                    <option value="">
+                        All Technicians
+                    </option>
+
+                    <option value="unassigned"
+                            selected="@(currentTechnicianId == "unassigned")">
+                        Unassigned
+                    </option>
+
+                    @if (ViewBag.Technicians != null)
+                    {
+                        foreach (var technician in
+                            (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)
+                            ViewBag.Technicians)
+                        {
+                            <option value="@technician.Value"
+                                    selected="@(currentTechnicianId == technician.Value)">
+                                @technician.Text
+                            </option>
+                        }
+                    }
+
+                </select>
+
+            </div>
+        }
+
         <div class="asset-filter-actions">
 
             <button type="submit"
@@ -115,6 +174,7 @@
                         <th scope="col">Title</th>
                         <th scope="col">Asset</th>
                         <th scope="col">Maintenance Type</th>
+                        <th scope="col">Assigned Technician</th>
                         <th scope="col">Priority</th>
                         <th scope="col">Status</th>
                         <th scope="col">Due Date</th>
@@ -191,6 +251,27 @@
 
                             <td>
 
+                                @if (item.AssignedTechnician != null)
+                                {
+                                    <span class="wo-technician">
+
+                                        @(item.AssignedTechnician.Email
+                                            ?? item.AssignedTechnician.UserName
+                                            ?? item.AssignedTechnician.Id)
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="wo-badge wo-unassigned">
+                                        Unassigned
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
                                 <span class="wo-badge @priorityClass">
                                     @item.Priority
                                 </span>
@@ -252,10 +333,10 @@
 
             <h2>No work orders found</h2>
 
-            @if (currentMaintenanceType.HasValue)
+            @if (hasActiveFilters)
             {
                 <p>
-                    No work orders match the selected maintenance type.
+                    No work orders match the selected filters.
                 </p>
 
                 <a asp-action="Index"

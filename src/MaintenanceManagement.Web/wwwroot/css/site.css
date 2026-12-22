@@ -863,3 +863,20 @@ textarea:focus-visible {
     background-color: #ffedd5;
     color: #9a3412;
 }
+
+/* ========================================
+   Technician Assignment
+   ======================================== */
+
+.wo-technician {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #334155;
+    overflow-wrap: anywhere;
+}
+
+.wo-unassigned {
+    background-color: #f1f5f9;
+    color: #475569;
+}
