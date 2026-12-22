@@ -1,4 +1,5 @@
 @using MaintenanceManagement.Web.Models
+@using MaintenanceManagement.Web.Services
 @model WorkOrder
 
 @{
@@ -6,13 +7,13 @@
 
     var isAdmin = User.IsInRole(AppRoles.Administrator);
 
-    var canEdit = isAdmin &&
-        Model.Status != WorkOrderStatus.Completed &&
-        Model.Status != WorkOrderStatus.Cancelled;
+    var isTerminal =
+        WorkOrderStatusService.IsTerminal(Model.Status);
 
-    var statusLabel = Model.Status == WorkOrderStatus.InProgress
-        ? "In Progress"
-        : Model.Status.ToString();
+    var allowedTransitions =
+        ViewData["AllowedTransitions"]
+        as IReadOnlyList<WorkOrderStatus>
+        ?? Array.Empty<WorkOrderStatus>();
 
     var statusClass = Model.Status switch
     {
@@ -31,40 +32,77 @@
         WorkOrderPriority.Critical => "wo-critical",
         _ => ""
     };
+
+    var maintenanceClass =
+        Model.MaintenanceType == MaintenanceType.Preventive
+            ? "wo-preventive"
+            : "wo-corrective";
+
+    var statusLabel =
+        Model.Status == WorkOrderStatus.InProgress
+            ? "In Progress"
+            : Model.Status.ToString();
 }
 
 <div class="asset-page-header">
+
     <div>
         <h1>Work Order Details</h1>
-        <p>View maintenance information and work order progress.</p>
+        <p>View maintenance information and manage work order progress.</p>
     </div>
 
-    <a asp-action="Index" class="btn btn-outline-secondary">
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
         Back to Work Orders
     </a>
+
 </div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="status">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @TempData["ErrorMessage"]
+    </div>
+}
 
 <div class="asset-panel">
 
     <div class="asset-details-header">
 
         <div>
-            <p class="text-muted">
+
+            <p class="text-muted mb-1">
                 WO-@Model.Id.ToString("D4")
             </p>
 
             <h2>@Model.Title</h2>
 
-            <span class="wo-badge @statusClass">
-                @statusLabel
-            </span>
+            <div class="d-flex gap-2 flex-wrap">
 
-            <span class="wo-badge @priorityClass">
-                @Model.Priority Priority
-            </span>
+                <span class="wo-badge @statusClass">
+                    @statusLabel
+                </span>
+
+                <span class="wo-badge @priorityClass">
+                    @Model.Priority Priority
+                </span>
+
+                <span class="wo-badge @maintenanceClass">
+                    @Model.MaintenanceType
+                </span>
+
+            </div>
+
         </div>
 
-        @if (canEdit)
+        @if (isAdmin && !isTerminal)
         {
             <a asp-action="Edit"
                asp-route-id="@Model.Id"
@@ -103,11 +141,11 @@
 
         </dl>
 
-        <h3 class="h6">Description</h3>
+        <h3 class="h6 mt-3">Description</h3>
 
-        <p class="asset-description">
+        <div class="asset-description">
             @Model.Description
-        </p>
+        </div>
 
     </section>
 
@@ -124,6 +162,7 @@
 
             <div>
                 <dt>Asset Name</dt>
+
                 <dd>
                     <a asp-controller="Assets"
                        asp-action="Details"
@@ -131,6 +170,7 @@
                         @Model.Asset.Name
                     </a>
                 </dd>
+
             </div>
 
             <div>
@@ -155,22 +195,27 @@
 
             <div>
                 <dt>Assigned Technician</dt>
+
                 <dd>
                     @(Model.AssignedTechnician?.Email
+                        ?? Model.AssignedTechnician?.UserName
                         ?? "Unassigned")
                 </dd>
             </div>
 
             <div>
                 <dt>Created By</dt>
+
                 <dd>
-                    @(Model.CreatedBy?.Email
-                        ?? "Not specified")
+                    @(Model.CreatedBy.Email
+                        ?? Model.CreatedBy.UserName
+                        ?? "Unknown")
                 </dd>
             </div>
 
             <div>
                 <dt>Created At (UTC)</dt>
+
                 <dd>
                     @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")
                 </dd>
@@ -178,6 +223,7 @@
 
             <div>
                 <dt>Due Date</dt>
+
                 <dd>
                     @(Model.DueDate?.ToString("yyyy-MM-dd")
                         ?? "Not scheduled")
@@ -186,6 +232,7 @@
 
             <div>
                 <dt>Completed At (UTC)</dt>
+
                 <dd>
                     @(Model.CompletedAt?.ToString("yyyy-MM-dd HH:mm")
                         ?? "Not completed")
@@ -198,15 +245,168 @@
 
     <section class="asset-form-section">
 
+        <h2>Work Order Progress</h2>
+
+        <div class="wo-lifecycle">
+
+            <div class="wo-lifecycle-step
+                @(Model.Status == WorkOrderStatus.Open
+    ? "wo-step-current"
+    : "")">
+
+                <strong>01</strong>
+                <span>Open</span>
+
+            </div>
+
+            <div class="wo-lifecycle-step
+                @(Model.Status == WorkOrderStatus.InProgress
+    ? "wo-step-current"
+    : "")">
+
+                <strong>02</strong>
+                <span>In Progress</span>
+
+            </div>
+
+            <div class="wo-lifecycle-step
+                @(Model.Status == WorkOrderStatus.Completed
+    ? "wo-step-current"
+    : "")">
+
+                <strong>03</strong>
+                <span>Completed</span>
+
+            </div>
+
+        </div>
+
+        @if (Model.Status == WorkOrderStatus.Completed)
+        {
+            <div class="alert alert-success mt-3">
+
+                This work order has been completed.
+                Maintenance documentation is now read-only.
+
+            </div>
+        }
+        else if (Model.Status == WorkOrderStatus.Cancelled)
+        {
+            <div class="alert alert-secondary mt-3">
+
+                This work order has been cancelled
+                and can no longer be modified.
+
+            </div>
+        }
+        else if (allowedTransitions.Any())
+        {
+            <div class="wo-status-panel">
+
+                <h3 class="h5">Update Status</h3>
+
+                <p class="text-muted">
+                    Select the next available status for this work order.
+                </p>
+
+                <form asp-action="UpdateStatus"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    <div class="asset-form-grid">
+
+                        <div class="asset-form-field">
+
+                            <label for="newStatus"
+                                   class="form-label">
+                                New Status *
+                            </label>
+
+                            <select id="newStatus"
+                                    name="newStatus"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Select new status
+                                </option>
+
+                                @foreach (var transition in allowedTransitions)
+                                {
+                                    var transitionLabel =
+                                        transition == WorkOrderStatus.InProgress
+                                            ? "In Progress"
+                                            : transition.ToString();
+
+                                    <option value="@((int)transition)">
+                                        @transitionLabel
+                                    </option>
+                                }
+
+                            </select>
+
+                        </div>
+
+                        <div id="completionNotesField"
+                             class="asset-form-field asset-form-full">
+
+                            <label for="completionNotes"
+                                   class="form-label">
+                                Completion Notes
+                            </label>
+
+                            <textarea id="completionNotes"
+                                      name="completionNotes"
+                                      class="form-control"
+                                      rows="5"
+                                      maxlength="2000"
+                                      aria-describedby="completionNotesHelp"
+                                      placeholder="Describe the maintenance performed, findings and actions taken..."></textarea>
+
+                            <small id="completionNotesHelp"
+                                   class="text-muted">
+
+                                Required when completing a work order.
+                                Maximum 2000 characters.
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="asset-form-actions">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Update Status
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        }
+
+    </section>
+
+    <section class="asset-form-section">
+
         <h2>Maintenance Documentation</h2>
 
-        <h3 class="h6">Completion Notes</h3>
-
-        <p class="asset-description">
-            @(string.IsNullOrWhiteSpace(Model.CompletionNotes)
-                ? "No completion notes have been recorded."
-                : Model.CompletionNotes)
-        </p>
+        @if (!string.IsNullOrWhiteSpace(Model.CompletionNotes))
+        {
+            <div class="asset-description">
+                @Model.CompletionNotes
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">
+                No completion notes have been recorded.
+            </p>
+        }
 
     </section>
 
@@ -217,7 +417,7 @@
             Back to Work Orders
         </a>
 
-        @if (canEdit)
+        @if (isAdmin && !isTerminal)
         {
             <a asp-action="Edit"
                asp-route-id="@Model.Id"
@@ -229,3 +429,46 @@
     </div>
 
 </div>
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const statusSelect =
+                document.getElementById("newStatus");
+
+            const notesField =
+                document.getElementById("completionNotesField");
+
+            const notesInput =
+                document.getElementById("completionNotes");
+
+            if (!statusSelect || !notesField || !notesInput) {
+                return;
+            }
+
+            function updateCompletionNotes() {
+
+                const isCompleting =
+                    statusSelect.value === "2";
+
+                notesField.hidden = !isCompleting;
+                notesInput.required = isCompleting;
+                notesInput.disabled = !isCompleting;
+
+            }
+
+            statusSelect.addEventListener(
+                "change",
+                updateCompletionNotes
+            );
+
+            updateCompletionNotes();
+
+        });
+
+    </script>
+
+}

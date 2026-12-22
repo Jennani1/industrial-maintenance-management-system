@@ -9,7 +9,7 @@
 
     <div>
         <h1>Edit Work Order</h1>
-        <p>Update work order information, technician assignment and scheduling.</p>
+        <p>Update work order information, priority, assignment and scheduling.</p>
     </div>
 
     <a asp-action="Index"
@@ -199,39 +199,129 @@
 
         <section class="asset-form-section">
 
-            <h2>Current Work Order Settings</h2>
+            <h2>Priority and Status</h2>
+
+            <div class="asset-form-grid">
+
+                <div class="asset-form-field">
+
+                    <label asp-for="Priority"
+                           class="form-label">
+                        Priority *
+                    </label>
+
+                    <select asp-for="Priority"
+                            class="form-select"
+                            required>
+
+                        <option value="0">
+                            Low
+                        </option>
+
+                        <option value="1">
+                            Medium
+                        </option>
+
+                        <option value="2">
+                            High
+                        </option>
+
+                        <option value="3">
+                            Critical
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="Priority"
+                          class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Update the urgency of the maintenance task.
+                    </small>
+
+                </div>
+
+                <div class="asset-form-field">
+
+                    <label for="currentStatus"
+                           class="form-label">
+                        Current Status
+                    </label>
+
+                    <input id="currentStatus"
+                           type="text"
+                           class="form-control"
+                           value="@(Model.Status == WorkOrderStatus.InProgress
+                               ? "In Progress"
+                               : Model.Status.ToString())"
+                           readonly />
+
+                    <small class="text-muted">
+                        Status changes are managed from the
+                        work order details page.
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="asset-form-section">
+
+            <h2>Priority Guidelines</h2>
 
             <div class="wo-default-settings">
 
                 <div class="wo-setting">
 
-                    <span>Work Order ID</span>
+                    <span class="wo-badge wo-low">
+                        Low
+                    </span>
 
-                    <strong>
-                        WO-@Model.Id.ToString("D4")
-                    </strong>
-
-                </div>
-
-                <div class="wo-setting">
-
-                    <span>Priority</span>
-
-                    <strong>
-                        @Model.Priority
-                    </strong>
+                    <small>
+                        Non-urgent maintenance that can be
+                        scheduled at a later date.
+                    </small>
 
                 </div>
 
                 <div class="wo-setting">
 
-                    <span>Status</span>
+                    <span class="wo-badge wo-medium">
+                        Medium
+                    </span>
 
-                    <strong>
-                        @(Model.Status == WorkOrderStatus.InProgress
-                            ? "In Progress"
-                            : Model.Status.ToString())
-                    </strong>
+                    <small>
+                        Standard maintenance with normal
+                        operational importance.
+                    </small>
+
+                </div>
+
+                <div class="wo-setting">
+
+                    <span class="wo-badge wo-high">
+                        High
+                    </span>
+
+                    <small>
+                        Important maintenance requiring
+                        prompt attention.
+                    </small>
+
+                </div>
+
+                <div class="wo-setting">
+
+                    <span class="wo-badge wo-critical">
+                        Critical
+                    </span>
+
+                    <small>
+                        Urgent maintenance involving serious
+                        operational or safety risks.
+                    </small>
 
                 </div>
 
