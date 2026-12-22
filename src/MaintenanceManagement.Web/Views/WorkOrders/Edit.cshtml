@@ -3,17 +3,13 @@
 
 @{
     ViewData["Title"] = "Edit Work Order";
-
-    var statusLabel = Model.Status == WorkOrderStatus.InProgress
-        ? "In Progress"
-        : Model.Status.ToString();
 }
 
 <div class="asset-page-header">
 
     <div>
         <h1>Edit Work Order</h1>
-        <p>Update maintenance work order WO-@Model.Id.ToString("D4").</p>
+        <p>Update work order information, technician assignment and scheduling.</p>
     </div>
 
     <a asp-action="Index"
@@ -48,7 +44,8 @@
 
                 <div class="asset-form-field asset-form-full">
 
-                    <label asp-for="Title" class="form-label">
+                    <label asp-for="Title"
+                           class="form-label">
                         Work Order Title *
                     </label>
 
@@ -63,7 +60,8 @@
 
                 <div class="asset-form-field asset-form-full">
 
-                    <label asp-for="Description" class="form-label">
+                    <label asp-for="Description"
+                           class="form-label">
                         Description *
                     </label>
 
@@ -83,7 +81,7 @@
 
         <section class="asset-form-section">
 
-            <h2>Equipment and Scheduling</h2>
+            <h2>Equipment and Maintenance</h2>
 
             <div class="asset-form-grid">
 
@@ -112,16 +110,16 @@
                           class="text-danger"></span>
 
                     <small class="text-muted">
-                        Select preventive maintenance for planned
-                        servicing or corrective maintenance for
-                        existing equipment issues.
+                        Select the appropriate maintenance category
+                        for this work order.
                     </small>
 
                 </div>
 
                 <div class="asset-form-field">
 
-                    <label asp-for="AssetId" class="form-label">
+                    <label asp-for="AssetId"
+                           class="form-label">
                         Associated Asset *
                     </label>
 
@@ -141,9 +139,48 @@
 
                 </div>
 
+            </div>
+
+        </section>
+
+        <section class="asset-form-section">
+
+            <h2>Assignment and Scheduling</h2>
+
+            <div class="asset-form-grid">
+
                 <div class="asset-form-field">
 
-                    <label asp-for="DueDate" class="form-label">
+                    <label asp-for="AssignedTechnicianId"
+                           class="form-label">
+                        Assigned Technician
+                    </label>
+
+                    <select asp-for="AssignedTechnicianId"
+                            asp-items="ViewBag.Technicians"
+                            class="form-select">
+
+                        <option value="">
+                            Unassigned
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="AssignedTechnicianId"
+                          class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Select a technician to assign or reassign
+                        this work order. Select Unassigned to
+                        remove the current assignment.
+                    </small>
+
+                </div>
+
+                <div class="asset-form-field">
+
+                    <label asp-for="DueDate"
+                           class="form-label">
                         Due Date
                     </label>
 
@@ -167,23 +204,35 @@
             <div class="wo-default-settings">
 
                 <div class="wo-setting">
-                    <span>Priority</span>
-                    <strong>@Model.Priority</strong>
-                </div>
 
-                <div class="wo-setting">
-                    <span>Status</span>
-                    <strong>@statusLabel</strong>
-                </div>
-
-                <div class="wo-setting">
-                    <span>Technician Assignment</span>
+                    <span>Work Order ID</span>
 
                     <strong>
-                        @(Model.AssignedTechnicianId == null
-                            ? "Unassigned"
-                            : "Assigned")
+                        WO-@Model.Id.ToString("D4")
                     </strong>
+
+                </div>
+
+                <div class="wo-setting">
+
+                    <span>Priority</span>
+
+                    <strong>
+                        @Model.Priority
+                    </strong>
+
+                </div>
+
+                <div class="wo-setting">
+
+                    <span>Status</span>
+
+                    <strong>
+                        @(Model.Status == WorkOrderStatus.InProgress
+                            ? "In Progress"
+                            : Model.Status.ToString())
+                    </strong>
+
                 </div>
 
             </div>
@@ -192,7 +241,8 @@
 
         <div class="asset-form-actions">
 
-            <a asp-action="Index"
+            <a asp-action="Details"
+               asp-route-id="@Model.Id"
                class="btn btn-outline-secondary">
                 Cancel
             </a>

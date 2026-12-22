@@ -6,21 +6,24 @@
 }
 
 <div class="asset-page-header">
+
     <div>
         <h1>Create Work Order</h1>
         <p>Register a new maintenance task for industrial equipment.</p>
     </div>
 
-    <a asp-action="Index" class="btn btn-outline-secondary">
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
         Back to Work Orders
     </a>
+
 </div>
 
 <div class="asset-panel">
 
     <form asp-action="Create" method="post">
 
-        <div asp-validation-summary="ModelOnly"
+        <div asp-validation-summary="All"
              class="text-danger"
              role="alert">
         </div>
@@ -36,6 +39,7 @@
             <div class="asset-form-grid">
 
                 <div class="asset-form-field asset-form-full">
+
                     <label asp-for="Title" class="form-label">
                         Work Order Title *
                     </label>
@@ -47,9 +51,11 @@
 
                     <span asp-validation-for="Title"
                           class="text-danger"></span>
+
                 </div>
 
                 <div class="asset-form-field asset-form-full">
+
                     <label asp-for="Description" class="form-label">
                         Description *
                     </label>
@@ -62,6 +68,7 @@
 
                     <span asp-validation-for="Description"
                           class="text-danger"></span>
+
                 </div>
 
             </div>
@@ -70,13 +77,14 @@
 
         <section class="asset-form-section">
 
-            <h2>Equipment and Scheduling</h2>
+            <h2>Equipment and Maintenance</h2>
 
             <div class="asset-form-grid">
 
                 <div class="asset-form-field">
 
-                    <label asp-for="MaintenanceType" class="form-label">
+                    <label asp-for="MaintenanceType"
+                           class="form-label">
                         Maintenance Type *
                     </label>
 
@@ -84,8 +92,13 @@
                             class="form-select"
                             required>
 
-                        <option value="Preventive">Preventive Maintenance</option>
-                        <option value="Corrective">Corrective Maintenance</option>
+                        <option value="0">
+                            Preventive Maintenance
+                        </option>
+
+                        <option value="1">
+                            Corrective Maintenance
+                        </option>
 
                     </select>
 
@@ -93,14 +106,17 @@
                           class="text-danger"></span>
 
                     <small class="text-muted">
-                        Select preventive maintenance for planned servicing
-                        or corrective maintenance for existing equipment issues.
+                        Select preventive maintenance for planned
+                        servicing or corrective maintenance for
+                        existing equipment issues.
                     </small>
 
                 </div>
 
                 <div class="asset-form-field">
-                    <label asp-for="AssetId" class="form-label">
+
+                    <label asp-for="AssetId"
+                           class="form-label">
                         Associated Asset *
                     </label>
 
@@ -108,15 +124,59 @@
                             asp-items="ViewBag.AssetId"
                             class="form-select"
                             required>
-                        <option value="">Select equipment</option>
+
+                        <option value="">
+                            Select equipment
+                        </option>
+
                     </select>
 
                     <span asp-validation-for="AssetId"
                           class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="asset-form-section">
+
+            <h2>Assignment and Scheduling</h2>
+
+            <div class="asset-form-grid">
+
+                <div class="asset-form-field">
+
+                    <label asp-for="AssignedTechnicianId"
+                           class="form-label">
+                        Assigned Technician
+                    </label>
+
+                    <select asp-for="AssignedTechnicianId"
+                            asp-items="ViewBag.Technicians"
+                            class="form-select">
+
+                        <option value="">
+                            Unassigned
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="AssignedTechnicianId"
+                          class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Assign a registered technician or leave
+                        the work order unassigned.
+                    </small>
+
                 </div>
 
                 <div class="asset-form-field">
-                    <label asp-for="DueDate" class="form-label">
+
+                    <label asp-for="DueDate"
+                           class="form-label">
                         Due Date
                     </label>
 
@@ -126,6 +186,7 @@
 
                     <span asp-validation-for="DueDate"
                           class="text-danger"></span>
+
                 </div>
 
             </div>
@@ -138,7 +199,6 @@
 
             <div class="wo-default-settings">
 
-
                 <div class="wo-setting">
                     <span>Priority</span>
                     <strong>Medium</strong>
@@ -147,11 +207,6 @@
                 <div class="wo-setting">
                     <span>Status</span>
                     <strong>Open</strong>
-                </div>
-
-                <div class="wo-setting">
-                    <span>Assigned Technician</span>
-                    <strong>Unassigned</strong>
                 </div>
 
             </div>
