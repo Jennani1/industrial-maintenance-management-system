@@ -194,4 +194,38 @@
 
     </div>
 
+    <section class="admin-dashboard-panel asset-maintenance-history">
+
+        <h2>Equipment Maintenance History</h2>
+
+        <p class="text-muted">
+            Review completed maintenance activities, service records
+            and maintenance documentation associated with this equipment.
+        </p>
+
+        <div class="asset-history-information">
+
+            <div>
+                <span>Equipment</span>
+                <strong>@Model.Name</strong>
+            </div>
+
+            <div>
+                <span>Asset Number</span>
+                <strong>@Model.AssetNumber</strong>
+            </div>
+
+        </div>
+
+        <a asp-controller="MaintenanceHistory"
+           asp-action="Index"
+           asp-route-assetId="@Model.Id"
+           class="btn btn-primary">
+
+            View Maintenance History
+
+        </a>
+
+    </section>
+
 </div>
