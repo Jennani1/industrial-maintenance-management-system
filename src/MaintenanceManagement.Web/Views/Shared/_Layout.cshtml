@@ -36,8 +36,10 @@
                 <a asp-controller="WorkOrders" asp-action="Index">
                     Work Orders
                 </a>                <span class="nav-placeholder">Maintenance Schedule</span>
-                <span class="nav-placeholder">Maintenance History</span>
-
+                <a asp-controller="MaintenanceHistory"
+                   asp-action="Index">
+                    Maintenance History
+                </a>
                 @if (User.IsInRole(AppRoles.Administrator))
                 {
                     <div class="nav-heading">ADMINISTRATION</div>

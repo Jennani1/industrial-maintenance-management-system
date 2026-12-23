@@ -1,0 +1,489 @@
+﻿@using MaintenanceManagement.Web.Models
+@model MaintenanceManagement.Web.ViewModels.MaintenanceHistoryViewModel
+
+@{
+    ViewData["Title"] = "Maintenance History";
+
+    var isAdministrator =
+        User.IsInRole(AppRoles.Administrator);
+}
+
+<div class="asset-page-header">
+
+    <div>
+        <h1>Maintenance History</h1>
+
+        <p>
+            @(isAdministrator
+                ? "Review completed maintenance activities and equipment service records."
+                : "Review your completed maintenance activities and service documentation.")
+        </p>
+    </div>
+
+    <span class="text-muted">
+        Last updated:
+        @Model.LastUpdatedAt.ToString("yyyy-MM-dd HH:mm") UTC
+    </span>
+
+</div>
+
+<section class="admin-dashboard-section">
+
+    <h2>Maintenance Overview</h2>
+
+    <p class="text-muted">
+        Statistics for all completed maintenance records
+        available to your account, regardless of selected filters.
+    </p>
+
+    <div class="admin-kpi-grid">
+
+        <div class="admin-kpi-card admin-kpi-blue">
+
+            <span class="admin-kpi-label">
+                Total Completed Maintenance
+            </span>
+
+            <strong>@Model.TotalCompletedWorkOrders</strong>
+
+            <small>Completed work orders</small>
+
+        </div>
+
+        <div class="admin-kpi-card admin-kpi-green">
+
+            <span class="admin-kpi-label">
+                Preventive Maintenance
+            </span>
+
+            <strong>@Model.PreventiveMaintenanceCount</strong>
+
+            <small>Preventive maintenance completed</small>
+
+        </div>
+
+        <div class="admin-kpi-card admin-kpi-orange">
+
+            <span class="admin-kpi-label">
+                Corrective Maintenance
+            </span>
+
+            <strong>@Model.CorrectiveMaintenanceCount</strong>
+
+            <small>Corrective maintenance completed</small>
+
+        </div>
+
+        <div class="admin-kpi-card">
+
+            <span class="admin-kpi-label">
+                Maintained Assets
+            </span>
+
+            <strong>@Model.MaintainedAssetsCount</strong>
+
+            <small>Unique equipment maintained</small>
+
+        </div>
+
+        <div class="admin-kpi-card admin-kpi-green">
+
+            <span class="admin-kpi-label">
+                Preventive Maintenance Rate
+            </span>
+
+            <strong>
+                @(Model.PreventiveMaintenanceRate.ToString("0.0"))%
+            </strong>
+
+            <small>Share of completed maintenance</small>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="asset-panel">
+
+    <h2 class="history-section-title">
+        Search and Filter Maintenance History
+    </h2>
+
+    <form asp-controller="MaintenanceHistory"
+          asp-action="Index"
+          method="get"
+          class="history-filter-grid">
+
+        <div class="asset-form-field history-search-field">
+
+            <label for="searchString">
+                Search Maintenance History
+            </label>
+
+            <input type="search"
+                   id="searchString"
+                   name="searchString"
+                   value="@Model.SearchString"
+                   class="form-control"
+                   placeholder="Search equipment, tasks or notes..." />
+
+        </div>
+
+        <div class="asset-form-field">
+
+            <label for="assetId">
+                Equipment
+            </label>
+
+            <select asp-for="AssetId"
+                    asp-items="Model.Assets"
+                    id="assetId"
+                    name="assetId"
+                    class="form-select">
+
+                <option value="">
+                    All Equipment
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="asset-form-field">
+
+            <label for="maintenanceType">
+                Maintenance Type
+            </label>
+
+            <select id="maintenanceType"
+                    name="maintenanceType"
+                    class="form-select">
+
+                <option value="">
+                    All Maintenance Types
+                </option>
+
+                <option value="0"
+                        selected="@(Model.MaintenanceType == MaintenanceType.Preventive)">
+                    Preventive Maintenance
+                </option>
+
+                <option value="1"
+                        selected="@(Model.MaintenanceType == MaintenanceType.Corrective)">
+                    Corrective Maintenance
+                </option>
+
+            </select>
+
+        </div>
+
+        @if (isAdministrator)
+        {
+            <div class="asset-form-field">
+
+                <label for="technicianId">
+                    Assigned Technician
+                </label>
+
+                <select asp-for="TechnicianId"
+                        asp-items="Model.Technicians"
+                        id="technicianId"
+                        name="technicianId"
+                        class="form-select">
+
+                    <option value="">
+                        All Technicians
+                    </option>
+
+                </select>
+
+            </div>
+        }
+
+        <div class="asset-form-field">
+
+            <label for="startDate">
+                Completed From (UTC)
+            </label>
+
+            <input type="date"
+                   id="startDate"
+                   name="startDate"
+                   value="@(Model.StartDate?.ToString("yyyy-MM-dd"))"
+                   class="form-control" />
+
+        </div>
+
+        <div class="asset-form-field">
+
+            <label for="endDate">
+                Completed To (UTC)
+            </label>
+
+            <input type="date"
+                   id="endDate"
+                   name="endDate"
+                   value="@(Model.EndDate?.ToString("yyyy-MM-dd"))"
+                   class="form-control" />
+
+        </div>
+
+        <div class="history-filter-actions">
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                Apply Filters
+
+            </button>
+
+            <a asp-controller="MaintenanceHistory"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                Reset Filters
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <div class="history-register-header">
+
+        <div>
+
+            <h2 class="history-section-title">
+                Completed Maintenance Records
+            </h2>
+
+            <p class="text-muted">
+
+                Showing @Model.FilteredRecordCount of
+                @Model.TotalCompletedWorkOrders completed records.
+
+            </p>
+
+        </div>
+
+        @if (Model.HasActiveFilters)
+        {
+            <span class="history-filter-badge">
+                Filters Applied
+            </span>
+        }
+
+    </div>
+
+    @if (Model.MaintenanceRecords.Any())
+    {
+        <div class="table-responsive">
+
+            <table class="table align-middle history-table">
+
+                <caption class="visually-hidden">
+                    Completed industrial maintenance records
+                </caption>
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Order ID</th>
+                        <th scope="col">Maintenance Task</th>
+                        <th scope="col">Equipment</th>
+                        <th scope="col">Maintenance Type</th>
+                        <th scope="col">Assigned Technician</th>
+                        <th scope="col">Completed At (UTC)</th>
+                        <th scope="col">Completion Notes</th>
+                        <th scope="col">Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.MaintenanceRecords)
+                    {
+                        var maintenanceClass =
+                            item.MaintenanceType == MaintenanceType.Preventive
+                                ? "wo-preventive"
+                                : "wo-corrective";
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    WO-@item.Id.ToString("D4")
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                <span class="history-task-title">
+                                    @item.Title
+                                </span>
+
+                                <span class="wo-badge wo-completed">
+                                    Completed
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a asp-controller="Assets"
+                                   asp-action="Details"
+                                   asp-route-id="@item.AssetId"
+                                   class="history-equipment-link">
+
+                                    @item.Asset.Name
+
+                                </a>
+
+                                <small class="history-equipment-number">
+
+                                    @item.Asset.AssetNumber
+
+                                </small>
+
+                            </td>
+
+                            <td>
+
+                                <span class="wo-badge @maintenanceClass">
+                                    @item.MaintenanceType
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                @if (item.AssignedTechnician != null)
+                                {
+                                    <span class="wo-technician">
+
+                                        @(item.AssignedTechnician.Email
+                                            ?? item.AssignedTechnician.UserName
+                                            ?? "Unknown technician")
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="wo-badge wo-unassigned">
+                                        Unassigned
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                @(item.CompletedAt?.ToString("yyyy-MM-dd HH:mm")
+                                    ?? "Not recorded")
+
+                            </td>
+
+                            <td>
+
+                                @if (!string.IsNullOrWhiteSpace(item.CompletionNotes))
+                                {
+                                    <details class="history-notes">
+
+                                        <summary>
+                                            View Notes
+                                        </summary>
+
+                                        <p>@item.CompletionNotes</p>
+
+                                    </details>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        No notes recorded
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                <a asp-controller="WorkOrders"
+                                   asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-primary"
+                                   aria-label="View maintenance record @item.Title">
+
+                                    Details
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+    else
+    {
+        <div class="admin-empty-state">
+
+            <h3>No maintenance records found</h3>
+
+            @if (Model.HasActiveFilters)
+            {
+                <p>
+                    No completed maintenance records match
+                    the selected search or filters.
+                </p>
+
+                <a asp-controller="MaintenanceHistory"
+                   asp-action="Index"
+                   class="btn btn-outline-primary mt-3">
+
+                    Clear Filters
+
+                </a>
+            }
+            else
+            {
+                <p>
+                    Completed maintenance activities will
+                    appear here when work orders are completed.
+                </p>
+
+                <a asp-controller="WorkOrders"
+                   asp-action="Index"
+                   class="btn btn-outline-primary mt-3">
+
+                    View Work Orders
+
+                </a>
+            }
+
+        </div>
+    }
+
+</section>
+
+<div class="history-information">
+
+    <h2>About Maintenance History</h2>
+
+    <p>
+        Maintenance records are generated from completed work orders.
+        They provide documentation of completed maintenance activities,
+        associated equipment, assigned technicians and completion notes.
+        Historical work orders are read-only to preserve maintenance records.
+    </p>
+
+</div>

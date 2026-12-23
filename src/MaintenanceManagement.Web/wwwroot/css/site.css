@@ -1280,3 +1280,243 @@ a.admin-kpi-card:hover {
         width: 100%;
     }
 }
+
+/* ========================================
+   Maintenance History
+   ======================================== */
+
+.history-section-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 16px;
+}
+
+.history-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: end;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.history-search-field {
+    grid-column: span 2;
+}
+
+.history-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    grid-column: 1 / -1;
+}
+
+.history-register-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+    .history-register-header h2 {
+        margin-bottom: 6px;
+    }
+
+    .history-register-header p {
+        margin-bottom: 0;
+    }
+
+.history-filter-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: #dbeafe;
+    color: #1e40af;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.history-table {
+    min-width: 1050px;
+}
+
+    .history-table th {
+        white-space: nowrap;
+        font-size: 0.85rem;
+        color: #475569;
+    }
+
+    .history-table td {
+        padding-top: 16px;
+        padding-bottom: 16px;
+        vertical-align: middle;
+    }
+
+.history-task-title {
+    display: block;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 6px;
+    min-width: 150px;
+}
+
+.history-equipment-link {
+    display: block;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.history-equipment-number {
+    display: block;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.history-notes {
+    min-width: 130px;
+    max-width: 320px;
+}
+
+    .history-notes summary {
+        color: #1d4ed8;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .history-notes summary:hover {
+            text-decoration: underline;
+        }
+
+        .history-notes summary:focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 4px;
+        }
+
+    .history-notes p {
+        margin-top: 12px;
+        margin-bottom: 0;
+        padding: 12px;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        color: #334155;
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+.history-information {
+    margin-top: 24px;
+    padding: 20px;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+}
+
+    .history-information h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1e40af;
+        margin-bottom: 8px;
+    }
+
+    .history-information p {
+        color: #334155;
+        margin-bottom: 0;
+        line-height: 1.6;
+    }
+
+@media (max-width: 992px) {
+
+    .history-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .history-search-field {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .history-filter-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .history-search-field {
+        grid-column: 1 / -1;
+    }
+
+    .history-filter-actions {
+        flex-direction: column;
+    }
+
+        .history-filter-actions .btn {
+            width: 100%;
+        }
+
+    .history-register-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .history-information {
+        padding: 16px;
+    }
+}
+
+/* ========================================
+   Equipment Maintenance History
+   ======================================== */
+
+.asset-maintenance-history {
+    margin-top: 24px;
+}
+
+.asset-history-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+    margin-bottom: 24px;
+}
+
+    .asset-history-information > div {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 18px;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .asset-history-information span {
+        font-size: 0.85rem;
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .asset-history-information strong {
+        font-size: 1rem;
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+@media (max-width: 576px) {
+
+    .asset-history-information {
+        grid-template-columns: 1fr;
+    }
+
+    .asset-maintenance-history .btn {
+        width: 100%;
+    }
+}
