@@ -6,42 +6,84 @@ using MaintenanceManagement.Web.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Database configuration
-var connectionString = builder.Configuration
-    .GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException(
-        "Connection string 'DefaultConnection' not found.");
 
-var sqliteConnection = new SqliteConnectionStringBuilder(
-    connectionString);
+builder.Services.AddDbContext<ApplicationDbContext>(
+    (services, options) =>
+    {
+        var configuration = services
+            .GetRequiredService<IConfiguration>();
 
-if (!Path.IsPathRooted(sqliteConnection.DataSource))
-{
-    sqliteConnection.DataSource = Path.GetFullPath(
-        sqliteConnection.DataSource,
-        builder.Environment.ContentRootPath);
-}
+        var environment = services
+            .GetRequiredService<IWebHostEnvironment>();
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(sqliteConnection.ConnectionString));
+        var connectionString = configuration
+            .GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException(
+                "Connection string 'DefaultConnection' not found.");
+
+        var sqliteConnection =
+            new SqliteConnectionStringBuilder(connectionString);
+
+        sqliteConnection.DataSource = Path.GetFullPath(
+            sqliteConnection.DataSource,
+            environment.ContentRootPath);
+
+        // Prevent integration tests from using the development database.
+
+        if (environment.IsEnvironment("Testing"))
+        {
+            var databasePath = sqliteConnection.DataSource;
+
+            var databaseDirectory = Path.TrimEndingDirectorySeparator(
+                Path.GetDirectoryName(databasePath)!);
+
+            var temporaryDirectory = Path.TrimEndingDirectorySeparator(
+                Path.GetFullPath(Path.GetTempPath()));
+
+            var fileName = Path.GetFileName(databasePath);
+
+            var comparison = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+
+            if (!string.Equals(
+                    databaseDirectory,
+                    temporaryDirectory,
+                    comparison) ||
+                !fileName.StartsWith(
+                    "imms-test-",
+                    StringComparison.Ordinal) ||
+                !fileName.EndsWith(
+                    ".db",
+                    StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "Integration tests must use an isolated temporary database.");
+            }
+        }
+
+        options.UseSqlite(sqliteConnection.ConnectionString);
+    });
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Identity configuration
+
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
-    // Account settings
     options.SignIn.RequireConfirmedAccount = false;
+
     options.User.RequireUniqueEmail = true;
 
-    // Password requirements
     options.Password.RequiredLength = 8;
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;
     options.Password.RequireUppercase = true;
     options.Password.RequireNonAlphanumeric = true;
 
-    // Account lockout settings
-    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.DefaultLockoutTimeSpan =
+        TimeSpan.FromMinutes(5);
+
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.AllowedForNewUsers = true;
 })
@@ -52,26 +94,28 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Log database location
-app.Logger.LogInformation(
-    "SQLite database location: {DatabasePath}",
-    sqliteConnection.DataSource);
+// Database initialization and identity seeding
 
-// Initialize database and seed application roles
 using (var scope = app.Services.CreateScope())
 {
-    if (app.Environment.IsDevelopment())
-    {
-        var dbContext = scope.ServiceProvider
-            .GetRequiredService<ApplicationDbContext>();
+    var dbContext = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
 
+    app.Logger.LogInformation(
+        "SQLite database location: {DatabasePath}",
+        dbContext.Database.GetDbConnection().DataSource);
+
+    if (app.Environment.IsDevelopment() ||
+        app.Environment.IsEnvironment("Testing"))
+    {
         await dbContext.Database.MigrateAsync();
     }
 
     await IdentitySeeder.SeedRolesAsync(
         scope.ServiceProvider);
 
-    if (app.Environment.IsDevelopment())
+    if (app.Environment.IsDevelopment() ||
+        app.Environment.IsEnvironment("Testing"))
     {
         await IdentitySeeder.SeedAdminAsync(
             scope.ServiceProvider,
@@ -80,6 +124,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 // HTTP request pipeline
+
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -91,6 +136,7 @@ else
 }
 
 app.UseHttpsRedirection();
+
 app.UseRouting();
 
 app.UseAuthentication();
@@ -107,3 +153,7 @@ app.MapRazorPages()
     .WithStaticAssets();
 
 app.Run();
+
+public partial class Program
+{
+}
