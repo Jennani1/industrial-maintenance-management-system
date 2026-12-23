@@ -493,3 +493,9 @@ $RECYCLE.BIN/
 *.db-journal
 *.sqlite
 *.sqlite3
+
+# Automated test results and coverage reports
+TestResults/
+CoverageReport/
+*.coverage
+*.coveragexml
