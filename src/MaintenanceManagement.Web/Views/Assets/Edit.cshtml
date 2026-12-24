@@ -22,7 +22,8 @@
 
     <form asp-action="Edit"
           asp-route-id="@Model.Id"
-          method="post">
+          method="post"
+          aria-describedby="required-fields-information">
 
         <div asp-validation-summary="ModelOnly"
              class="text-danger"
@@ -30,15 +31,18 @@
 
         <input type="hidden" asp-for="Id" />
 
-        <p class="text-muted">
+        <p id="required-fields-information" class="text-muted">
             Fields marked with * are required.
         </p>
 
         <!-- Basic Information -->
 
-        <section class="asset-form-section">
+        <section class="asset-form-section"
+                 aria-labelledby="basic-information-heading">
 
-            <h2>Basic Information</h2>
+            <h2 id="basic-information-heading">
+                Basic Information
+            </h2>
 
             <p class="text-muted">
                 Update the primary identification details of the equipment.
@@ -47,51 +51,75 @@
             <div class="asset-form-grid">
 
                 <div class="asset-form-field">
+
                     <label asp-for="Name" class="form-label">
                         Asset Name *
                     </label>
 
                     <input asp-for="Name"
-                           class="form-control" />
+                           class="form-control"
+                           aria-required="true"
+                           aria-describedby="name-error" />
 
                     <span asp-validation-for="Name"
-                          class="text-danger"></span>
+                          id="name-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
                 <div class="asset-form-field">
+
                     <label asp-for="AssetNumber" class="form-label">
                         Asset Number *
                     </label>
 
                     <input asp-for="AssetNumber"
-                           class="form-control" />
+                           class="form-control"
+                           aria-required="true"
+                           aria-describedby="asset-number-error" />
 
                     <span asp-validation-for="AssetNumber"
-                          class="text-danger"></span>
+                          id="asset-number-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
                 <div class="asset-form-field">
+
                     <label asp-for="Category" class="form-label">
                         Category *
                     </label>
 
                     <input asp-for="Category"
-                           class="form-control" />
+                           class="form-control"
+                           aria-required="true"
+                           aria-describedby="category-error" />
 
                     <span asp-validation-for="Category"
-                          class="text-danger"></span>
+                          id="category-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
                 <div class="asset-form-field">
+
                     <label asp-for="Location" class="form-label">
                         Location *
                     </label>
 
                     <input asp-for="Location"
-                           class="form-control" />
+                           class="form-control"
+                           aria-required="true"
+                           aria-describedby="location-error" />
 
                     <span asp-validation-for="Location"
-                          class="text-danger"></span>
+                          id="location-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
             </div>
@@ -100,9 +128,12 @@
 
         <!-- Technical Information -->
 
-        <section class="asset-form-section">
+        <section class="asset-form-section"
+                 aria-labelledby="technical-information-heading">
 
-            <h2>Technical Information</h2>
+            <h2 id="technical-information-heading">
+                Technical Information
+            </h2>
 
             <p class="text-muted">
                 Update the technical specifications of the equipment.
@@ -111,40 +142,60 @@
             <div class="asset-form-grid">
 
                 <div class="asset-form-field">
+
                     <label asp-for="Manufacturer" class="form-label">
                         Manufacturer
                     </label>
 
                     <input asp-for="Manufacturer"
-                           class="form-control" />
+                           class="form-control"
+                           aria-describedby="manufacturer-error" />
 
                     <span asp-validation-for="Manufacturer"
-                          class="text-danger"></span>
+                          id="manufacturer-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
                 <div class="asset-form-field">
+
                     <label asp-for="SerialNumber" class="form-label">
                         Serial Number
                     </label>
 
                     <input asp-for="SerialNumber"
-                           class="form-control" />
+                           class="form-control"
+                           aria-describedby="serial-number-error" />
 
                     <span asp-validation-for="SerialNumber"
-                          class="text-danger"></span>
+                          id="serial-number-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
                 <div class="asset-form-field">
+
                     <label asp-for="InstallationDate" class="form-label">
                         Installation Date
                     </label>
 
                     <input asp-for="InstallationDate"
                            type="date"
-                           class="form-control" />
+                           class="form-control"
+                           aria-describedby="installation-date-help installation-date-error" />
+
+                    <small id="installation-date-help"
+                           class="form-text text-muted">
+                        The installation date cannot be in the future.
+                    </small>
 
                     <span asp-validation-for="InstallationDate"
-                          class="text-danger"></span>
+                          id="installation-date-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
             </div>
@@ -153,9 +204,12 @@
 
         <!-- Operational Information -->
 
-        <section class="asset-form-section">
+        <section class="asset-form-section"
+                 aria-labelledby="operational-information-heading">
 
-            <h2>Operational Information</h2>
+            <h2 id="operational-information-heading">
+                Operational Information
+            </h2>
 
             <p class="text-muted">
                 Update the operational condition and description of the equipment.
@@ -164,32 +218,62 @@
             <div class="asset-form-grid">
 
                 <div class="asset-form-field">
+
                     <label asp-for="Status" class="form-label">
                         Status *
                     </label>
 
-                    <select asp-for="Status" class="form-select">
-                        <option value="Operational">Operational</option>
-                        <option value="UnderMaintenance">Under Maintenance</option>
-                        <option value="OutOfService">Out of Service</option>
-                        <option value="Decommissioned">Decommissioned</option>
+                    <select asp-for="Status"
+                            class="form-select"
+                            aria-required="true"
+                            aria-describedby="status-error">
+
+                        <option value="Operational">
+                            Operational
+                        </option>
+
+                        <option value="UnderMaintenance">
+                            Under Maintenance
+                        </option>
+
+                        <option value="OutOfService">
+                            Out of Service
+                        </option>
+
+                        <option value="Decommissioned">
+                            Decommissioned
+                        </option>
+
                     </select>
 
                     <span asp-validation-for="Status"
-                          class="text-danger"></span>
+                          id="status-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
                 <div class="asset-form-field asset-form-full">
+
                     <label asp-for="Description" class="form-label">
                         Description
                     </label>
 
                     <textarea asp-for="Description"
                               class="form-control"
-                              rows="5"></textarea>
+                              rows="5"
+                              aria-describedby="description-help description-error"></textarea>
+
+                    <small id="description-help"
+                           class="form-text text-muted">
+                        Maximum 1,000 characters.
+                    </small>
 
                     <span asp-validation-for="Description"
-                          class="text-danger"></span>
+                          id="description-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
+
                 </div>
 
             </div>

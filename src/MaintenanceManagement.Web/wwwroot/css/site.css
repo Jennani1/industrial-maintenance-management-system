@@ -1520,3 +1520,41 @@ a.admin-kpi-card:hover {
         width: 100%;
     }
 }
+
+/* Accessibility improvements - Footer contrast */
+
+footer,
+footer.footer,
+.app-footer,
+.main-footer {
+    color: #475569 !important;
+}
+
+    footer .text-muted,
+    footer.footer .text-muted,
+    .app-footer .text-muted,
+    .main-footer .text-muted {
+        color: #475569 !important;
+    }
+
+/* Accessibility improvements - Keyboard focus */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+.admin-kpi-card:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 4px;
+}
+
+.sidebar a:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+}

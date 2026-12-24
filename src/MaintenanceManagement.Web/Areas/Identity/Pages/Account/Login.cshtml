@@ -10,53 +10,90 @@
     <div class="auth-card">
 
         <div class="auth-header">
+
             <div class="auth-logo">IMMS</div>
-            <h1>Welcome back</h1>
-            <p>Sign in to your maintenance management system.</p>
+
+            <h1 id="login-heading">Welcome back</h1>
+
+            <p id="login-instructions">
+                Sign in to your maintenance management system.
+            </p>
+
         </div>
 
-        <form id="account" method="post">
+        <form id="account"
+              method="post"
+              aria-labelledby="login-heading"
+              aria-describedby="login-instructions">
 
             <div asp-validation-summary="ModelOnly"
-                 class="text-danger" role="alert">
+                 class="text-danger"
+                 role="alert">
             </div>
 
             <div class="mb-3">
+
                 <label asp-for="Input.Email"
-                       class="form-label">Email address</label>
+                       class="form-label">
+                    Email address *
+                </label>
 
                 <input asp-for="Input.Email"
                        class="form-control"
                        autocomplete="username"
                        placeholder="Enter your email"
-                       aria-required="true" />
+                       aria-required="true"
+                       aria-describedby="email-error" />
 
                 <span asp-validation-for="Input.Email"
-                      class="text-danger"></span>
+                      id="email-error"
+                      class="text-danger"
+                      aria-live="polite"></span>
+
             </div>
 
             <div class="mb-3">
+
                 <label asp-for="Input.Password"
-                       class="form-label">Password</label>
+                       class="form-label">
+                    Password *
+                </label>
 
                 <input asp-for="Input.Password"
                        class="form-control"
                        autocomplete="current-password"
                        placeholder="Enter your password"
-                       aria-required="true" />
+                       aria-required="true"
+                       aria-describedby="password-error" />
 
                 <span asp-validation-for="Input.Password"
-                      class="text-danger"></span>
+                      id="password-error"
+                      class="text-danger"
+                      aria-live="polite"></span>
+
             </div>
 
+            <p class="form-text text-muted">
+                Fields marked with * are required.
+            </p>
+
             <div class="form-check mb-4">
+
                 <input asp-for="Input.RememberMe"
-                       class="form-check-input" />
+                       class="form-check-input"
+                       aria-describedby="remember-me-help" />
 
                 <label asp-for="Input.RememberMe"
                        class="form-check-label">
                     Remember me
                 </label>
+
+                <small id="remember-me-help"
+                       class="form-text text-muted d-block">
+                    Keep me signed in on this device.
+                    Avoid using this option on shared computers.
+                </small>
+
             </div>
 
             <button id="login-submit"
@@ -66,13 +103,16 @@
             </button>
 
             <div class="auth-links">
+
                 <p>
                     Don't have an account?
+
                     <a asp-page="./Register"
                        asp-route-returnUrl="@Model.ReturnUrl">
                         Register
                     </a>
                 </p>
+
             </div>
 
         </form>
