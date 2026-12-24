@@ -10,66 +10,114 @@
     <div class="auth-card">
 
         <div class="auth-header">
+
             <div class="auth-logo">IMMS</div>
-            <h1>Create an account</h1>
-            <p>Register to access the maintenance management system.</p>
+
+            <h1 id="register-heading">Create an account</h1>
+
+            <p id="register-instructions">
+                Register to access the maintenance management system.
+            </p>
+
         </div>
 
         <form id="registerForm"
               asp-route-returnUrl="@Model.ReturnUrl"
-              method="post">
+              method="post"
+              aria-labelledby="register-heading"
+              aria-describedby="register-instructions required-fields-information">
 
             <div asp-validation-summary="ModelOnly"
-                 class="text-danger" role="alert">
+                 class="text-danger"
+                 role="alert">
             </div>
 
+            <p id="required-fields-information"
+               class="form-text text-muted">
+                Fields marked with * are required.
+            </p>
+
             <div class="mb-3">
+
                 <label asp-for="Input.Email"
-                       class="form-label">Email address</label>
+                       class="form-label">
+                    Email address *
+                </label>
 
                 <input asp-for="Input.Email"
                        class="form-control"
                        autocomplete="username"
                        placeholder="Enter your email"
-                       aria-required="true" />
+                       aria-required="true"
+                       aria-describedby="email-error" />
 
                 <span asp-validation-for="Input.Email"
-                      class="text-danger"></span>
+                      id="email-error"
+                      class="text-danger"
+                      aria-live="polite"></span>
+
             </div>
 
             <div class="mb-3">
+
                 <label asp-for="Input.Password"
-                       class="form-label">Password</label>
+                       class="form-label">
+                    Password *
+                </label>
 
                 <input asp-for="Input.Password"
                        class="form-control"
                        autocomplete="new-password"
                        placeholder="Create a password"
                        aria-required="true"
-                       aria-describedby="password-requirements" />
-
-                <span asp-validation-for="Input.Password"
-                      class="text-danger"></span>
+                       aria-describedby="password-requirements password-error" />
 
                 <div id="password-requirements"
-                     class="form-text">
-                    Use at least 8 characters, including an uppercase
-                    letter, a lowercase letter, a number and a special character.
+                     class="form-text text-muted">
+
+                    Your password must contain:
+
+                    <ul class="mb-2 mt-1">
+                        <li>At least 8 characters</li>
+                        <li>At least one uppercase letter</li>
+                        <li>At least one lowercase letter</li>
+                        <li>At least one number</li>
+                        <li>At least one special character</li>
+                    </ul>
+
                 </div>
+
+                <span asp-validation-for="Input.Password"
+                      id="password-error"
+                      class="text-danger"
+                      aria-live="polite"></span>
+
             </div>
 
             <div class="mb-4">
+
                 <label asp-for="Input.ConfirmPassword"
-                       class="form-label">Confirm password</label>
+                       class="form-label">
+                    Confirm password *
+                </label>
 
                 <input asp-for="Input.ConfirmPassword"
                        class="form-control"
                        autocomplete="new-password"
                        placeholder="Confirm your password"
-                       aria-required="true" />
+                       aria-required="true"
+                       aria-describedby="confirm-password-help confirm-password-error" />
+
+                <small id="confirm-password-help"
+                       class="form-text text-muted">
+                    Enter the same password again.
+                </small>
 
                 <span asp-validation-for="Input.ConfirmPassword"
-                      class="text-danger"></span>
+                      id="confirm-password-error"
+                      class="text-danger"
+                      aria-live="polite"></span>
+
             </div>
 
             <button id="registerSubmit"
@@ -79,13 +127,16 @@
             </button>
 
             <div class="auth-links">
+
                 <p>
                     Already have an account?
+
                     <a asp-page="./Login"
                        asp-route-returnUrl="@Model.ReturnUrl">
                         Sign in
                     </a>
                 </p>
+
             </div>
 
         </form>

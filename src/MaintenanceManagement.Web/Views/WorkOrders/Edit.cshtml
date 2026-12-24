@@ -23,7 +23,8 @@
 
     <form asp-action="Edit"
           asp-route-id="@Model.Id"
-          method="post">
+          method="post"
+          aria-describedby="required-fields-information">
 
         <input type="hidden" asp-for="Id" />
 
@@ -32,13 +33,18 @@
              role="alert">
         </div>
 
-        <p class="text-muted">
+        <p id="required-fields-information" class="text-muted">
             Fields marked with * are required.
         </p>
 
-        <section class="asset-form-section">
+        <!-- Work Order Information -->
 
-            <h2>Work Order Information</h2>
+        <section class="asset-form-section"
+                 aria-labelledby="work-order-information-heading">
+
+            <h2 id="work-order-information-heading">
+                Work Order Information
+            </h2>
 
             <div class="asset-form-grid">
 
@@ -51,10 +57,18 @@
 
                     <input asp-for="Title"
                            class="form-control"
+                           aria-describedby="title-help title-error"
                            required />
 
+                    <small id="title-help"
+                           class="form-text text-muted">
+                        Maximum 150 characters.
+                    </small>
+
                     <span asp-validation-for="Title"
-                          class="text-danger"></span>
+                          id="title-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
 
                 </div>
 
@@ -68,10 +82,18 @@
                     <textarea asp-for="Description"
                               class="form-control"
                               rows="5"
+                              aria-describedby="description-help description-error"
                               required></textarea>
 
+                    <small id="description-help"
+                           class="form-text text-muted">
+                        Maximum 2,000 characters.
+                    </small>
+
                     <span asp-validation-for="Description"
-                          class="text-danger"></span>
+                          id="description-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
 
                 </div>
 
@@ -79,9 +101,14 @@
 
         </section>
 
-        <section class="asset-form-section">
+        <!-- Equipment and Maintenance -->
 
-            <h2>Equipment and Maintenance</h2>
+        <section class="asset-form-section"
+                 aria-labelledby="equipment-maintenance-heading">
+
+            <h2 id="equipment-maintenance-heading">
+                Equipment and Maintenance
+            </h2>
 
             <div class="asset-form-grid">
 
@@ -94,6 +121,7 @@
 
                     <select asp-for="MaintenanceType"
                             class="form-select"
+                            aria-describedby="maintenance-type-help maintenance-type-error"
                             required>
 
                         <option value="0">
@@ -107,9 +135,12 @@
                     </select>
 
                     <span asp-validation-for="MaintenanceType"
-                          class="text-danger"></span>
+                          id="maintenance-type-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
 
-                    <small class="text-muted">
+                    <small id="maintenance-type-help"
+                           class="text-muted">
                         Select the appropriate maintenance category
                         for this work order.
                     </small>
@@ -126,6 +157,7 @@
                     <select asp-for="AssetId"
                             asp-items="ViewBag.AssetId"
                             class="form-select"
+                            aria-describedby="asset-error"
                             required>
 
                         <option value="">
@@ -135,7 +167,9 @@
                     </select>
 
                     <span asp-validation-for="AssetId"
-                          class="text-danger"></span>
+                          id="asset-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
 
                 </div>
 
@@ -143,9 +177,14 @@
 
         </section>
 
-        <section class="asset-form-section">
+        <!-- Assignment and Scheduling -->
 
-            <h2>Assignment and Scheduling</h2>
+        <section class="asset-form-section"
+                 aria-labelledby="assignment-scheduling-heading">
+
+            <h2 id="assignment-scheduling-heading">
+                Assignment and Scheduling
+            </h2>
 
             <div class="asset-form-grid">
 
@@ -158,7 +197,8 @@
 
                     <select asp-for="AssignedTechnicianId"
                             asp-items="ViewBag.Technicians"
-                            class="form-select">
+                            class="form-select"
+                            aria-describedby="technician-help technician-error">
 
                         <option value="">
                             Unassigned
@@ -167,9 +207,12 @@
                     </select>
 
                     <span asp-validation-for="AssignedTechnicianId"
-                          class="text-danger"></span>
+                          id="technician-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
 
-                    <small class="text-muted">
+                    <small id="technician-help"
+                           class="text-muted">
                         Select a technician to assign or reassign
                         this work order. Select Unassigned to
                         remove the current assignment.
@@ -186,10 +229,18 @@
 
                     <input asp-for="DueDate"
                            type="date"
-                           class="form-control" />
+                           class="form-control"
+                           aria-describedby="due-date-help due-date-error" />
+
+                    <small id="due-date-help"
+                           class="form-text text-muted">
+                        Optional scheduled completion date.
+                    </small>
 
                     <span asp-validation-for="DueDate"
-                          class="text-danger"></span>
+                          id="due-date-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
 
                 </div>
 
@@ -197,9 +248,14 @@
 
         </section>
 
-        <section class="asset-form-section">
+        <!-- Priority and Status -->
 
-            <h2>Priority and Status</h2>
+        <section class="asset-form-section"
+                 aria-labelledby="priority-status-heading">
+
+            <h2 id="priority-status-heading">
+                Priority and Status
+            </h2>
 
             <div class="asset-form-grid">
 
@@ -212,6 +268,7 @@
 
                     <select asp-for="Priority"
                             class="form-select"
+                            aria-describedby="priority-help priority-error"
                             required>
 
                         <option value="0">
@@ -233,9 +290,12 @@
                     </select>
 
                     <span asp-validation-for="Priority"
-                          class="text-danger"></span>
+                          id="priority-error"
+                          class="text-danger"
+                          aria-live="polite"></span>
 
-                    <small class="text-muted">
+                    <small id="priority-help"
+                           class="text-muted">
                         Update the urgency of the maintenance task.
                     </small>
 
@@ -254,9 +314,11 @@
                            value="@(Model.Status == WorkOrderStatus.InProgress
                                ? "In Progress"
                                : Model.Status.ToString())"
+                           aria-describedby="current-status-help"
                            readonly />
 
-                    <small class="text-muted">
+                    <small id="current-status-help"
+                           class="text-muted">
                         Status changes are managed from the
                         work order details page.
                     </small>
@@ -267,9 +329,14 @@
 
         </section>
 
-        <section class="asset-form-section">
+        <!-- Priority Guidelines -->
 
-            <h2>Priority Guidelines</h2>
+        <section class="asset-form-section"
+                 aria-labelledby="priority-guidelines-heading">
+
+            <h2 id="priority-guidelines-heading">
+                Priority Guidelines
+            </h2>
 
             <div class="wo-default-settings">
 

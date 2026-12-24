@@ -60,14 +60,16 @@
 
 @if (TempData["SuccessMessage"] != null)
 {
-    <div class="alert alert-success" role="status">
+    <div class="alert alert-success"
+         role="status">
         @TempData["SuccessMessage"]
     </div>
 }
 
 @if (TempData["ErrorMessage"] != null)
 {
-    <div class="alert alert-danger" role="alert">
+    <div class="alert alert-danger"
+         role="alert">
         @TempData["ErrorMessage"]
     </div>
 }
@@ -113,9 +115,14 @@
 
     </div>
 
-    <section class="asset-form-section">
+    <!-- Work Order Information -->
 
-        <h2>Work Order Information</h2>
+    <section class="asset-form-section"
+             aria-labelledby="work-order-information-heading">
+
+        <h2 id="work-order-information-heading">
+            Work Order Information
+        </h2>
 
         <dl class="asset-details-grid">
 
@@ -149,9 +156,14 @@
 
     </section>
 
-    <section class="asset-form-section">
+    <!-- Associated Equipment -->
 
-        <h2>Associated Equipment</h2>
+    <section class="asset-form-section"
+             aria-labelledby="associated-equipment-heading">
+
+        <h2 id="associated-equipment-heading">
+            Associated Equipment
+        </h2>
 
         <dl class="asset-details-grid">
 
@@ -187,9 +199,14 @@
 
     </section>
 
-    <section class="asset-form-section">
+    <!-- Assignment and Scheduling -->
 
-        <h2>Assignment and Scheduling</h2>
+    <section class="asset-form-section"
+             aria-labelledby="assignment-scheduling-heading">
+
+        <h2 id="assignment-scheduling-heading">
+            Assignment and Scheduling
+        </h2>
 
         <dl class="asset-details-grid">
 
@@ -243,18 +260,33 @@
 
     </section>
 
-    <section class="asset-form-section">
+    <!-- Work Order Progress -->
 
-        <h2>Work Order Progress</h2>
+    <section class="asset-form-section"
+             aria-labelledby="work-order-progress-heading">
 
-        <div class="wo-lifecycle">
+        <h2 id="work-order-progress-heading">
+            Work Order Progress
+        </h2>
+
+        <p class="text-muted">
+            Current status: <strong>@statusLabel</strong>
+        </p>
+
+        <div class="wo-lifecycle"
+             role="list"
+             aria-label="Work order lifecycle">
 
             <div class="wo-lifecycle-step
                 @(Model.Status == WorkOrderStatus.Open
     ? "wo-step-current"
-    : "")">
+    : "")"
+                 role="listitem"
+                 aria-current="@(Model.Status == WorkOrderStatus.Open
+                    ? "step"
+                    : "false")">
 
-                <strong>01</strong>
+                <strong aria-hidden="true">01</strong>
                 <span>Open</span>
 
             </div>
@@ -262,9 +294,13 @@
             <div class="wo-lifecycle-step
                 @(Model.Status == WorkOrderStatus.InProgress
     ? "wo-step-current"
-    : "")">
+    : "")"
+                 role="listitem"
+                 aria-current="@(Model.Status == WorkOrderStatus.InProgress
+                    ? "step"
+                    : "false")">
 
-                <strong>02</strong>
+                <strong aria-hidden="true">02</strong>
                 <span>In Progress</span>
 
             </div>
@@ -272,9 +308,13 @@
             <div class="wo-lifecycle-step
                 @(Model.Status == WorkOrderStatus.Completed
     ? "wo-step-current"
-    : "")">
+    : "")"
+                 role="listitem"
+                 aria-current="@(Model.Status == WorkOrderStatus.Completed
+                    ? "step"
+                    : "false")">
 
-                <strong>03</strong>
+                <strong aria-hidden="true">03</strong>
                 <span>Completed</span>
 
             </div>
@@ -303,15 +343,22 @@
         {
             <div class="wo-status-panel">
 
-                <h3 class="h5">Update Status</h3>
+                <h3 id="update-status-heading"
+                    class="h5">
+                    Update Status
+                </h3>
 
-                <p class="text-muted">
+                <p id="update-status-instructions"
+                   class="text-muted">
                     Select the next available status for this work order.
+                    Fields marked with * are required.
                 </p>
 
                 <form asp-action="UpdateStatus"
                       asp-route-id="@Model.Id"
-                      method="post">
+                      method="post"
+                      aria-labelledby="update-status-heading"
+                      aria-describedby="update-status-instructions">
 
                     <div class="asset-form-grid">
 
@@ -325,6 +372,7 @@
                             <select id="newStatus"
                                     name="newStatus"
                                     class="form-select"
+                                    aria-describedby="new-status-help"
                                     required>
 
                                 <option value="">
@@ -345,6 +393,12 @@
 
                             </select>
 
+                            <small id="new-status-help"
+                                   class="form-text text-muted">
+                                Only permitted status transitions
+                                are available.
+                            </small>
+
                         </div>
 
                         <div id="completionNotesField"
@@ -353,6 +407,9 @@
                             <label for="completionNotes"
                                    class="form-label">
                                 Completion Notes
+                                <span id="completionNotesRequired"
+                                      aria-hidden="true"
+                                      hidden>*</span>
                             </label>
 
                             <textarea id="completionNotes"
@@ -367,13 +424,19 @@
                                    class="text-muted">
 
                                 Required when completing a work order.
-                                Maximum 2000 characters.
+                                Maximum 2,000 characters.
 
                             </small>
 
                         </div>
 
                     </div>
+
+                    <div id="statusFormAnnouncement"
+                         class="visually-hidden"
+                         role="status"
+                         aria-live="polite"
+                         aria-atomic="true"></div>
 
                     <div class="asset-form-actions">
 
@@ -391,9 +454,14 @@
 
     </section>
 
-    <section class="asset-form-section">
+    <!-- Maintenance Documentation -->
 
-        <h2>Maintenance Documentation</h2>
+    <section class="asset-form-section"
+             aria-labelledby="maintenance-documentation-heading">
+
+        <h2 id="maintenance-documentation-heading">
+            Maintenance Documentation
+        </h2>
 
         @if (!string.IsNullOrWhiteSpace(Model.CompletionNotes))
         {
@@ -445,27 +513,51 @@
             const notesInput =
                 document.getElementById("completionNotes");
 
-            if (!statusSelect || !notesField || !notesInput) {
+            const requiredIndicator =
+                document.getElementById("completionNotesRequired");
+
+            const announcement =
+                document.getElementById("statusFormAnnouncement");
+
+            if (!statusSelect ||
+                !notesField ||
+                !notesInput ||
+                !requiredIndicator ||
+                !announcement) {
                 return;
             }
 
-            function updateCompletionNotes() {
+            const completedStatus =
+                "@((int)WorkOrderStatus.Completed)";
+
+            function updateCompletionNotes(announceChange) {
 
                 const isCompleting =
-                    statusSelect.value === "2";
+                    statusSelect.value === completedStatus;
 
                 notesField.hidden = !isCompleting;
                 notesInput.required = isCompleting;
                 notesInput.disabled = !isCompleting;
 
+                requiredIndicator.hidden = !isCompleting;
+
+                if (announceChange) {
+
+                    announcement.textContent = isCompleting
+                        ? "Completion notes are now required."
+                        : "Completion notes are not required for this status.";
+
+                }
+
             }
 
-            statusSelect.addEventListener(
-                "change",
-                updateCompletionNotes
-            );
+            statusSelect.addEventListener("change", function() {
 
-            updateCompletionNotes();
+                updateCompletionNotes(true);
+
+            });
+
+            updateCompletionNotes(false);
 
         });
 
