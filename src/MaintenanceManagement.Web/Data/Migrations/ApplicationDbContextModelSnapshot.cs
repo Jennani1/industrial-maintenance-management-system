@@ -82,6 +82,7 @@ namespace MaintenanceManagement.Web.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("AssignedTechnicianId")
+                        .IsConcurrencyToken()
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("CompletedAt")
@@ -113,6 +114,7 @@ namespace MaintenanceManagement.Web.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Title")
