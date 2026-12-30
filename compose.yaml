@@ -1,0 +1,25 @@
+services:
+  imms:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: imms-web
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Data Source=/app/data/imms.db"
+      Admin__Email: "${IMMS_ADMIN_EMAIL:?Set IMMS_ADMIN_EMAIL}"
+      Admin__Password: "${IMMS_ADMIN_PASSWORD:?Set IMMS_ADMIN_PASSWORD}"
+
+    volumes:
+      - imms-data:/app/data
+
+    restart: unless-stopped
+
+volumes:
+  imms-data:
