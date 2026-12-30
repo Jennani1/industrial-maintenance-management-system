@@ -55,5 +55,14 @@ public class ApplicationDbContext : IdentityDbContext
 
         builder.Entity<WorkOrder>()
             .HasIndex(w => w.DueDate);
+
+        // Optimistic concurrency protection
+        builder.Entity<WorkOrder>()
+            .Property(w => w.Status)
+            .IsConcurrencyToken();
+
+        builder.Entity<WorkOrder>()
+            .Property(w => w.AssignedTechnicianId)
+            .IsConcurrencyToken();
     }
 }
