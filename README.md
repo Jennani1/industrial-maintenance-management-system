@@ -1,1212 +1,696 @@
-# industrial-maintenance-management-system
+# \# Industrial Maintenance Management System (IMMS)
 
+# 
 
+# !\[.NET](https://img.shields.io/badge/.NET-10-512BD4)
 
-\# Industrial Maintenance Management System (IMMS)
+# !\[C#](https://img.shields.io/badge/C%23-Programming-239120)
 
+# !\[Database](https://img.shields.io/badge/Database-SQLite-003B57)
 
+# !\[Docker](https://img.shields.io/badge/Docker-Supported-2496ED)
 
-\## Project Overview
+# !\[Status](https://img.shields.io/badge/Project-Completed-success)
 
+# 
 
+# \## Overview
 
-The Industrial Maintenance Management System (IMMS) is a
+# 
 
-web-based Computerized Maintenance Management System (CMMS)
+# The Industrial Maintenance Management System (IMMS) is a
 
-designed to support industrial maintenance operations.
+# full-stack web application designed to simplify industrial
 
+# equipment management and maintenance operations.
 
+# 
 
-The application enables organizations to manage industrial
+# The system enables administrators to manage equipment,
 
-equipment, create maintenance work orders, assign technicians,
+# create maintenance work orders, assign technicians and
 
-monitor maintenance activities and access maintenance history
+# monitor operational performance.
 
-through a centralized platform.
+# 
 
+# Technicians can manage assigned work orders, update
 
+# maintenance progress and document completed activities.
 
-The system was developed as a final degree project for the
+# 
 
-.NET System Development programme at Medieinstitutet.
+# Developed as a final degree project for the .NET System
 
+# Development programme at Medieinstitutet.
 
+# 
 
-\## Project Information
+# \## Application Preview
 
+# 
 
+# !\[Administrator Dashboard](docs/screenshots/admin-dashboard.png)
 
-| Information | Details |
+# 
 
-|---|---|
+# \## Key Features
 
-| Project | Industrial Maintenance Management System |
+# 
 
-| Abbreviation | IMMS |
+# \- Industrial asset management with CRUD functionality.
 
-| Developer | Adam Jennani |
+# \- Preventive and corrective maintenance.
 
-| Education | System Development .NET |
+# \- Work order creation and technician assignment.
 
-| Institution | Medieinstitutet |
+# \- Priority and status management.
 
-| Year | 2026 |
+# \- Role-based authentication and authorization.
 
-| Development Methodology | Agile / Scrum |
+# \- Administrator and technician dashboards.
 
-| Project Duration | 6 weeks |
+# \- Maintenance history and completion notes.
 
-| Planned Story Points | 48 |
+# \- Search and filtering.
 
+# \- Concurrent update protection.
 
+# \- Automated testing and continuous integration.
 
-\## Project Objectives
+# \- Docker containerization with persistent database storage.
 
+# 
 
+# \## Screenshots
 
-\- Centralize industrial equipment information.
+# 
 
-\- Improve maintenance planning and coordination.
+# \### Asset Management
 
-\- Support preventive and corrective maintenance.
+# 
 
-\- Provide role-based access to maintenance operations.
+# Manage industrial equipment, locations, categories
 
-\- Improve visibility of maintenance performance.
+# and operational statuses.
 
-\- Maintain accessible and structured maintenance records.
+# 
 
+# !\[Asset Management](docs/screenshots/asset-management.png)
 
+# 
 
-\## Main Features
+# \### Work Order Management
 
+# 
 
+# Create, assign, prioritize and monitor maintenance
 
-\### Asset Management
+# work orders.
 
+# 
 
+# !\[Work Orders](docs/screenshots/work-orders.png)
 
-\- Create, view, update and delete industrial assets.
+# 
 
-\- Unique asset identification numbers.
+# \### Work Order Details
 
-\- Equipment categorization and location management.
+# 
 
-\- Equipment status management.
+# Access maintenance information, priority, status
 
-\- Search and filtering.
+# and work order documentation.
 
-\- Input validation.
+# 
 
+# !\[Work Order Details](docs/screenshots/work-order-details.png)
 
+# 
 
-\### Work Order Management
+# \### Technician Dashboard
 
+# 
 
+# Monitor assigned maintenance activities, upcoming
 
-\- Create and manage maintenance work orders.
+# tasks and overdue work orders.
 
-\- Preventive and corrective maintenance types.
+# 
 
-\- Technician assignment.
+# !\[Technician Dashboard](docs/screenshots/technician-dashboard.png)
 
-\- Priority management.
+# 
 
-\- Due date management.
+# \### Maintenance History
 
-\- Work order status management.
+# 
 
-\- Completion notes.
+# Review completed maintenance activities and
 
-\- Concurrent update protection for status and assignment.
+# maintenance performance indicators.
 
+# 
 
+# !\[Maintenance History](docs/screenshots/maintenance-history.png)
 
-\### Work Order Lifecycle
+# 
 
+# \### Authentication
 
+# 
 
-Open -> In Progress -> Completed
+# User authentication with role-based access control.
 
+# 
 
+# !\[Login](docs/screenshots/login.png)
 
-Administrators can also cancel active work orders.
+# 
 
+# \## Technology Stack
 
+# 
 
-Completed and cancelled work orders cannot be modified
+# | Category | Technology |
 
-through the standard editing workflow.
+# |---|---|
 
+# | Language | C# |
 
+# | Framework | .NET 10 |
 
-\### Administrator Dashboard
+# | Backend | ASP.NET Core MVC |
 
+# | Frontend | Razor, HTML, CSS, JavaScript, Bootstrap |
 
+# | Database | SQLite |
 
-\- Equipment overview.
+# | ORM | Entity Framework Core |
 
-\- Work order statistics.
+# | Authentication | ASP.NET Core Identity |
 
-\- Active and overdue maintenance activities.
+# | Testing | xUnit, WebApplicationFactory |
 
-\- Unassigned work orders.
+# | Code Coverage | Coverlet, ReportGenerator |
 
-\- Maintenance completion rate.
+# | CI | GitHub Actions |
 
-\- Upcoming preventive maintenance.
+# | Containerization | Docker, Docker Compose |
 
-\- Recent work orders.
+# | Project Management | GitHub Projects |
 
+# | Version Control | Git, GitHub |
 
+# 
 
-\### Technician Dashboard
+# \## Architecture
 
+# 
 
+# The application follows the Model-View-Controller
 
-\- Assigned work orders.
+# architectural pattern.
 
-\- Personal maintenance statistics.
+# 
 
-\- High-priority maintenance activities.
+# &#x20;   Presentation Layer
 
-\- Upcoming maintenance activities.
+# &#x20;   Razor Views / Bootstrap / JavaScript
 
-\- Overdue work orders.
+# &#x20;               |
 
-\- Recently completed maintenance activities.
+# &#x20;               v
 
+# &#x20;   Application Layer
 
+# &#x20;   Controllers / Services / ViewModels
 
-\### Maintenance History
+# &#x20;               |
 
+# &#x20;               v
 
+# &#x20;   Data Access Layer
 
-\- Completed maintenance records.
+# &#x20;   Entity Framework Core
 
-\- Search and filtering.
+# &#x20;               |
 
-\- Equipment-specific maintenance history.
+# &#x20;               v
 
-\- Maintenance type filtering.
+# &#x20;   SQLite Database
 
-\- Date range filtering.
+# 
 
-\- Completion notes.
+# Authentication and authorization are managed through
 
-\- Role-based access to maintenance records.
+# ASP.NET Core Identity.
 
+# 
 
+# \## User Roles
 
-\## User Roles
+# 
 
+# | Functionality | Administrator | Technician |
 
+# |---|---|---|
 
-| Functionality | Administrator | Technician |
+# | View equipment | Yes | Yes |
 
-|---|---|---|
+# | Manage equipment | Yes | No |
 
-| Administrator dashboard | Yes | No |
+# | Create work orders | Yes | No |
 
-| Technician dashboard | No | Yes |
+# | Assign technicians | Yes | No |
 
-| View assets | Yes | Yes |
+# | View all work orders | Yes | No |
 
-| Manage assets | Yes | No |
+# | View assigned work orders | Yes | Yes |
 
-| Create work orders | Yes | No |
+# | Update permitted work order statuses | Yes | Yes |
 
-| Edit work orders | Yes | No |
+# | Cancel work orders | Yes | No |
 
-| Assign technicians | Yes | No |
+# | View maintenance history | All records | Assigned records |
 
-| View all work orders | Yes | No |
+# 
 
-| View assigned work orders | Yes | Yes |
+# Newly registered users receive the Technician role.
 
-| Update permitted work order statuses | Yes | Yes |
+# 
 
-| Cancel work orders | Yes | No |
+# \## Work Order Lifecycle
 
-| View maintenance history | All records | Assigned records |
+# 
 
+# &#x20;   Open --> In Progress --> Completed
 
+# &#x20;     |           |
 
-Newly registered users receive the Technician role.
+# &#x20;     +-----------+--> Cancelled
 
+# 
 
+# Only administrators can cancel active work orders.
 
-\## Technology Stack
+# 
 
+# Completion notes are required when completing
 
+# a work order.
 
-| Technology | Purpose |
+# 
 
-|---|---|
+# \## Getting Started
 
-| C# | Programming language |
+# 
 
-| .NET 10 | Application framework |
+# \### Prerequisites
 
-| ASP.NET Core MVC | Web application architecture |
+# 
 
-| Razor | Server-side views |
+# \- .NET 10 SDK
 
-| Entity Framework Core | Object-relational mapping |
+# \- Git
 
-| SQLite | Relational database |
+# \- Visual Studio with ASP.NET development support
 
-| ASP.NET Core Identity | Authentication and authorization |
+# &#x20; (recommended)
 
-| Bootstrap | Responsive user interface |
+# \- Docker Desktop (optional)
 
-| HTML5 | Page structure |
+# 
 
-| CSS3 | Styling |
+# \### Clone the Repository
 
-| JavaScript | Client-side functionality |
+# 
 
-| xUnit | Automated testing |
+# &#x20;   git clone https://github.com/Jennani1/industrial-maintenance-management-system.git
 
-| Coverlet | Code coverage |
+# 
 
-| ReportGenerator | Coverage reporting |
+# &#x20;   cd industrial-maintenance-management-system
 
-| Git | Version control |
+# 
 
-| GitHub | Source code management |
+# \### Configure and Run Locally
 
-| GitHub Projects | Project management |
+# 
 
-| GitHub Actions | Continuous integration |
+# Restore dependencies:
 
-| Docker | Application containerization |
+# 
 
-| Docker Compose | Container configuration |
+# &#x20;   dotnet restore
 
+# 
 
+# Navigate to the web application:
 
-\## Application Architecture
+# 
 
+# &#x20;   cd src/MaintenanceManagement.Web
 
+# 
 
-The application follows the Model-View-Controller
+# Configure administrator credentials:
 
-architectural pattern.
+# 
 
+# &#x20;   dotnet user-secrets set "Admin:Email" "admin@imms.local"
 
+# 
 
-&#x20;   User
+# &#x20;   dotnet user-secrets set "Admin:Password" "YourOwnSecurePassword123!"
 
-&#x20;     |
+# 
 
-&#x20;     v
+# Replace the example password with your own secure password.
 
-&#x20;   ASP.NET Core MVC
+# 
 
-&#x20;     |
+# Start the application:
 
-&#x20;     +-- Controllers
+# 
 
-&#x20;     +-- Views
+# &#x20;   dotnet run --launch-profile https
 
-&#x20;     +-- Models
+# 
 
-&#x20;     +-- ViewModels
+# Open the address displayed in the terminal.
 
-&#x20;     +-- Services
+# 
 
-&#x20;     |
+# Database migrations are applied automatically in
 
-&#x20;     v
+# the Development environment.
 
-&#x20;   Entity Framework Core
+# 
 
-&#x20;     |
+# \### Running with Visual Studio
 
-&#x20;     v
+# 
 
-&#x20;   SQLite Database
+# 1\. Open IndustrialMaintenanceManagementSystem.slnx.
 
+# 2\. Set MaintenanceManagement.Web as the startup project.
 
+# 3\. Configure administrator credentials using User Secrets.
 
-ASP.NET Core Identity provides authentication and
+# 4\. Build the solution.
 
-role-based authorization.
+# 5\. Press F5.
 
+# 
 
+# \## Running with Docker
 
-\## Repository Structure
+# 
 
+# Create a .env file in the repository root:
 
+# 
 
-&#x20;   industrial-maintenance-management-system/
+# &#x20;   IMMS\_ADMIN\_EMAIL=admin@imms.local
 
-&#x20;   |
+# &#x20;   IMMS\_ADMIN\_PASSWORD=YourOwnSecurePassword123!
 
-&#x20;   +-- .github/
+# 
 
-&#x20;   |   +-- workflows/
+# Replace the example password with your own secure password.
 
-&#x20;   |
+# 
 
-&#x20;   +-- docs/
+# Start the application:
 
-&#x20;   |   +-- UAT-Test-Protocol.md
+# 
 
-&#x20;   |   +-- Bug-Fix-Report.md
+# &#x20;   docker compose up --build -d
 
-&#x20;   |
+# 
 
-&#x20;   +-- src/
+# Open:
 
-&#x20;   |   +-- MaintenanceManagement.Web/
+# 
 
-&#x20;   |       +-- Areas/
+# &#x20;   http://localhost:8080
 
-&#x20;   |       +-- Controllers/
+# 
 
-&#x20;   |       +-- Data/
+# Stop the application:
 
-&#x20;   |       +-- Models/
+# 
 
-&#x20;   |       +-- Services/
+# &#x20;   docker compose down
 
-&#x20;   |       +-- ViewModels/
+# 
 
-&#x20;   |       +-- Views/
+# The SQLite database is stored in a persistent Docker
 
-&#x20;   |       +-- wwwroot/
+# volume and remains available after container recreation.
 
-&#x20;   |       +-- Program.cs
+# 
 
-&#x20;   |
+# Do not use docker compose down -v unless you intend
 
-&#x20;   +-- tests/
+# to delete the stored database.
 
-&#x20;   |   +-- MaintenanceManagement.Tests/
+# 
 
-&#x20;   |
+# \## Testing and Quality Assurance
 
-&#x20;   +-- Dockerfile
+# 
 
-&#x20;   +-- .dockerignore
+# The project includes:
 
-&#x20;   +-- compose.yaml
+# 
 
-&#x20;   +-- .gitignore
+# \- Unit tests.
 
-&#x20;   +-- README.md
+# \- Integration tests.
 
-&#x20;   +-- IndustrialMaintenanceManagementSystem.slnx
+# \- Authentication and authorization tests.
 
+# \- Database isolation tests.
 
+# \- Concurrent update tests.
 
-\## Database Design
+# \- Developer-led user acceptance testing.
 
+# \- Manual accessibility testing.
 
+# \- Docker persistence testing.
 
-The database contains three primary business entities:
+# 
 
+# Run all automated tests from the repository root:
 
+# 
 
-\- Assets
+# &#x20;   dotnet test
 
-\- Work Orders
+# 
 
-\- Users
+# GitHub Actions automatically builds the application
 
+# and executes automated tests.
 
+# 
 
-User and role management is provided by ASP.NET Core Identity.
+# \### Documentation
 
+# 
 
+# \- \[User Acceptance Test Protocol](docs/UAT-Test-Protocol.md)
 
-\### Entity Relationships
+# \- \[Bug Fix Report](docs/Bug-Fix-Report.md)
 
+# 
 
+# The bug-fix report documents follow-up verification
 
-\- One asset can have multiple work orders.
+# and limitations identified during testing.
 
-\- One technician can be assigned multiple work orders.
+# 
 
-\- One user can create multiple work orders.
+# \## Security and Accessibility
 
-\- Each work order belongs to one asset.
+# 
 
-\- A work order can optionally be assigned to a technician.
+# \### Security
 
+# 
 
+# \- ASP.NET Core Identity.
 
-Entity Framework Core migrations are used to manage
+# \- Role-based and resource-level authorization.
 
-database schema changes.
+# \- Password hashing and complexity requirements.
 
+# \- Account lockout.
 
+# \- Anti-forgery protection.
 
-Restrictive foreign key relationships protect related
+# \- Server-side input validation.
 
-maintenance records from unintended deletion.
+# \- Local return URL validation.
 
+# \- Credential management through User Secrets
 
+# &#x20; and environment variables.
 
-\## Getting Started
+# \- Concurrent update protection for work order
 
+# &#x20; status and technician assignment.
 
+# 
 
-\### Prerequisites
+# \### Accessibility
 
+# 
 
+# WCAG 2.2 Level AA was used as a development target.
 
-\- .NET 10 SDK
+# 
 
-\- Visual Studio with ASP.NET and web development support
+# Implemented improvements include keyboard navigation,
 
-\- Git
+# visible focus indicators, accessible form labels,
 
-\- Docker Desktop (optional)
+# improved color contrast and responsive layouts.
 
+# 
 
+# Formal accessibility conformance has not been certified.
 
-\### 1. Clone the Repository
+# 
 
+# \## Project Management
 
+# 
 
-&#x20;   git clone https://github.com/Jennani1/industrial-maintenance-management-system.git
+# The project was organized into three two-week sprints
 
+# using an agile development approach.
 
+# 
 
-&#x20;   cd industrial-maintenance-management-system
+# | Sprint | Focus | Story Points |
 
+# |---|---|---:|
 
+# | Sprint 1 | Application Foundation | 16/16 |
 
-\### 2. Restore Dependencies
+# | Sprint 2 | Core Maintenance Functionality | 16/16 |
 
+# | Sprint 3 | Quality Assurance and Delivery | 16/16 |
 
+# | Total | Completed Development Backlog | 48/48 |
 
-&#x20;   dotnet restore
+# 
 
+# \- 3 completed sprints.
 
+# \- 21 completed development activities.
 
-\### 3. Configure the Administrator Account
+# \- 100% of the refined development backlog completed.
 
+# 
 
+# Story points are based on the sprint planning and
 
-Navigate to the web application directory:
+# development tracking.
 
+# 
 
+# !\[GitHub Projects](docs/screenshots/activity-board.png)
 
-&#x20;   cd src/MaintenanceManagement.Web
+# 
 
+# \## Known Limitations
 
+# 
 
-Configure administrator credentials using .NET User Secrets:
+# This application is an academic project designed
 
+# for local development and demonstration.
 
+# 
 
-&#x20;   dotnet user-secrets set "Admin:Email" "admin@imms.local"
+# \- Email confirmation is not enforced.
 
+# \- Technician registration is publicly available.
 
+# \- Separate user administration is not implemented.
 
-&#x20;   dotnet user-secrets set "Admin:Password" "YourOwnSecurePassword123!"
+# \- Automated recurring maintenance scheduling
 
+# &#x20; is not implemented.
 
+# \- Maintenance history is not an immutable audit log.
 
-Replace the example password with your own secure password.
+# \- Concurrent update protection covers selected fields.
 
+# \- Large datasets are not optimized through pagination.
 
+# \- Production deployment is outside the current scope.
 
-Administrator credentials must not be committed to
+# \- Historical database files remain in earlier Git
 
-source control.
+# &#x20; commits and have not been fully reviewed.
 
+# 
 
+# \## Future Improvements
 
-\### 4. Run the Application
+# 
 
+# \- Automated preventive maintenance scheduling.
 
+# \- User administration.
 
-From the web application directory:
+# \- Email notifications and reminders.
 
+# \- Equipment QR codes.
 
+# \- Advanced maintenance analytics.
 
-&#x20;   dotnet run --launch-profile https
+# \- Exportable maintenance reports.
 
+# \- Comprehensive audit logging.
 
+# \- Production deployment and monitoring.
 
-Open the application using the address displayed in
+# 
 
-the terminal.
+# \## Author
 
+# 
 
+# \*\*Adam Jennani\*\*
 
-The SQLite database is initialized automatically when
+# 
 
-the application starts in the Development environment.
+# .NET System Development
 
+# 
 
+# Medieinstitutet | 2026
 
-\### Running with Visual Studio
+# 
 
+# \## About This Project
 
+# 
 
-1\. Open IndustrialMaintenanceManagementSystem.slnx.
+# Developed as a final degree project to demonstrate
 
-2\. Set MaintenanceManagement.Web as the startup project.
+# practical skills in full-stack .NET development,
 
-3\. Configure administrator credentials using User Secrets.
+# software architecture, relational databases,
 
-4\. Build the solution.
+# authentication, automated testing, accessibility,
 
-5\. Press F5 to start the application.
-
-
-
-\## Running with Docker
-
-
-
-Docker provides an alternative method of running the
-
-application without installing the .NET SDK locally.
-
-
-
-\### 1. Create an Environment File
-
-
-
-Create a file named .env in the repository root.
-
-
-
-Add the following variables:
-
-
-
-&#x20;   IMMS\_ADMIN\_EMAIL=admin@imms.local
-
-&#x20;   IMMS\_ADMIN\_PASSWORD=YourOwnSecurePassword123!
-
-
-
-Replace the example password with your own secure password.
-
-
-
-The .env file is excluded from version control.
-
-
-
-\### 2. Build and Start the Container
-
-
-
-&#x20;   docker compose up --build -d
-
-
-
-\### 3. Access the Application
-
-
-
-Open:
-
-
-
-&#x20;   http://localhost:8080
-
-
-
-\### 4. Stop the Application
-
-
-
-&#x20;   docker compose down
-
-
-
-\### 5. Restart the Application
-
-
-
-&#x20;   docker compose up -d
-
-
-
-\### Persistent Database Storage
-
-
-
-The SQLite database is stored in a named Docker volume.
-
-
-
-Application data remains available after the container
-
-is stopped, removed and recreated.
-
-
-
-Do not use the following command unless you intentionally
-
-want to remove the stored database:
-
-
-
-&#x20;   docker compose down -v
-
-
-
-The Docker configuration is intended for local development
-
-and demonstration.
-
-
-
-\## Testing
-
-
-
-The project includes automated and manual testing.
-
-
-
-\### Unit Testing
-
-
-
-Unit tests cover:
-
-
-
-\- Work order status transitions.
-
-\- Completion note validation.
-
-\- Administrator dashboard calculations.
-
-\- Technician dashboard calculations.
-
-\- Maintenance history view model functionality.
-
-
-
-\### Integration Testing
-
-
-
-Integration tests cover:
-
-
-
-\- Authentication and authorization.
-
-\- Asset management.
-
-\- Work order management.
-
-\- Work order status updates.
-
-\- Dashboard functionality.
-
-\- Maintenance history.
-
-\- Database isolation.
-
-\- Concurrent work order updates.
-
-
-
-Integration tests use isolated temporary SQLite databases
-
-to prevent changes to the development database.
-
-
-
-Authentication is simulated in the integration test
-
-environment where required.
-
-
-
-\### Run Automated Tests
-
-
-
-From the repository root:
-
-
-
-&#x20;   dotnet test
-
-
-
-\### Generate Code Coverage
-
-
-
-&#x20;   dotnet test --collect:"XPlat Code Coverage" --results-directory ./TestResults
-
-
-
-\### Recorded Code Coverage
-
-
-
-The following results were recorded during Sprint 3,
-
-before the final development changes:
-
-
-
-| Metric | Unit Testing | After Integration Testing |
-
-|---|---|---|
-
-| Line Coverage | 2.5% | 66.1% |
-
-| Branch Coverage | 2.5% | 51.3% |
-
-
-
-These figures represent historical measurements and
-
-not a new measurement of the final codebase.
-
-
-
-\### User Acceptance Testing
-
-
-
-Developer-led user acceptance testing was conducted to
-
-verify the main application workflows.
-
-
-
-The documented test areas include:
-
-
-
-\- Authentication.
-
-\- Role-based access.
-
-\- Asset management.
-
-\- Work order management.
-
-\- Technician assignment.
-
-\- Maintenance history.
-
-\- Dashboard functionality.
-
-\- Database persistence.
-
-
-
-The original UAT protocol should be read together with
-
-the subsequent bug-fix report, which documents missing
-
-historical test records and follow-up verification.
-
-
-
-See:
-
-
-
-\- \[UAT Test Protocol](docs/UAT-Test-Protocol.md)
-
-\- \[Bug Fix Report](docs/Bug-Fix-Report.md)
-
-
-
-\### Docker Testing
-
-
-
-The following Docker workflows were verified:
-
-
-
-\- Docker image creation.
-
-\- Container startup.
-
-\- Administrator authentication.
-
-\- Application navigation.
-
-\- Asset creation.
-
-\- Database persistence after container recreation.
-
-
-
-\## Accessibility
-
-
-
-The application was developed with WCAG 2.2 Level AA
-
-as an accessibility target.
-
-
-
-Implemented improvements include:
-
-
-
-\- Semantic HTML.
-
-\- Keyboard navigation.
-
-\- Visible keyboard focus indicators.
-
-\- Improved color contrast.
-
-\- Accessible form labels.
-
-\- Accessible validation messages.
-
-\- Responsive layouts.
-
-\- Screen reader support improvements.
-
-\- Skip navigation functionality.
-
-
-
-Manual accessibility checks were conducted during Sprint 3.
-
-
-
-Formal accessibility certification and comprehensive
-
-WCAG conformance verification were outside the project scope.
-
-
-
-\## Security
-
-
-
-Implemented security measures include:
-
-
-
-\- ASP.NET Core Identity authentication.
-
-\- Role-based authorization.
-
-\- Resource-level work order authorization.
-
-\- Password hashing.
-
-\- Password complexity requirements.
-
-\- Account lockout.
-
-\- Anti-forgery protection.
-
-\- Server-side input validation.
-
-\- Local return URL validation.
-
-\- Administrator credential management through User Secrets
-
-&#x20; and environment variables.
-
-\- Concurrent update protection for work order status
-
-&#x20; and technician assignment.
-
-\- Exclusion of local databases and secret files from
-
-&#x20; current version control.
-
-
-
-\## Continuous Integration
-
-
-
-GitHub Actions is used to automatically validate
-
-application changes.
-
-
-
-The continuous integration workflow includes:
-
-
-
-1\. Repository checkout.
-
-2\. .NET SDK configuration.
-
-3\. Dependency restoration.
-
-4\. Application build.
-
-5\. Automated test execution.
-
-
-
-Feature branches and pull requests were used throughout
-
-the development process.
-
-
-
-\## Development Methodology
-
-
-
-The project was organized into three two-week sprints.
-
-
-
-\### Sprint 1 - Application Foundation
-
-
-
-\- Project initialization.
-
-\- Continuous integration.
-
-\- Application layout.
-
-\- Database configuration.
-
-\- User authentication.
-
-\- Role-based authorization.
-
-\- Asset management.
-
-
-
-\### Sprint 2 - Core Maintenance Functionality
-
-
-
-\- Work order management.
-
-\- Maintenance types.
-
-\- Technician assignment.
-
-\- Priority and status management.
-
-\- Administrator dashboard.
-
-\- Technician dashboard.
-
-\- Maintenance history.
-
-
-
-\### Sprint 3 - Quality Assurance and Delivery
-
-
-
-\- Unit testing.
-
-\- Integration testing.
-
-\- Accessibility improvements.
-
-\- User acceptance testing.
-
-\- Bug fixes.
-
-\- Docker configuration.
-
-\- Final documentation.
-
-
-
-\### Story Point Distribution
-
-
-
-| Sprint | Story Points |
-
-|---|---|
-
-| Sprint 1 | 16 |
-
-| Sprint 2 | 16 |
-
-| Sprint 3 | 16 |
-
-| Total | 48 |
-
-
-
-GitHub Projects was used to manage the development
-
-backlog and track task progression.
-
-
-
-\## Known Limitations
-
-
-
-The application is a functional academic project
-
-rather than a production-ready enterprise system.
-
-
-
-Current limitations include:
-
-
-
-\- SQLite is primarily suitable for smaller deployments.
-
-\- Email confirmation is not enforced.
-
-\- Technician registration is publicly available.
-
-\- Production administrator provisioning is not implemented.
-
-\- Maintenance history is not an immutable audit log.
-
-\- Concurrent update protection does not cover every field
-
-&#x20; or all stale form submissions.
-
-\- Large datasets are not optimized through pagination.
-
-\- Docker deployment is intended for local use.
-
-\- Formal accessibility certification has not been conducted.
-
-\- Historical database files remain in earlier Git commits
-
-&#x20; and their contents have not been fully reviewed.
-
-
-
-\## Future Improvements
-
-
-
-Potential future development includes:
-
-
-
-\- Automated recurring preventive maintenance scheduling.
-
-\- Email notifications and reminders.
-
-\- Advanced maintenance analytics.
-
-\- Equipment QR codes.
-
-\- Exportable maintenance reports.
-
-\- Comprehensive audit logging.
-
-\- Multi-site management.
-
-\- Production database migration.
-
-\- Production deployment and monitoring.
-
-\- Additional automated test coverage.
-
-
-
-\## References
-
-
-
-\- Microsoft .NET Documentation
-
-&#x20; https://learn.microsoft.com/dotnet/
-
-
-
-\- ASP.NET Core Documentation
-
-&#x20; https://learn.microsoft.com/aspnet/core/
-
-
-
-\- Entity Framework Core Documentation
-
-&#x20; https://learn.microsoft.com/ef/core/
-
-
-
-\- SQLite Documentation
-
-&#x20; https://www.sqlite.org/docs.html
-
-
-
-\- Docker Documentation
-
-&#x20; https://docs.docker.com/
-
-
-
-\- GitHub Actions Documentation
-
-&#x20; https://docs.github.com/actions
-
-
-
-\- xUnit Documentation
-
-&#x20; https://xunit.net/
-
-
-
-\- WCAG 2.2
-
-&#x20; https://www.w3.org/TR/WCAG22/
-
-
-
-\## Author
-
-
-
-Adam Jennani
-
-
-
-System Development .NET
-
-
-
-Medieinstitutet, 2026
-
-
-
-\## Acknowledgements
-
-
-
-This application was developed as a final degree project
-
-to demonstrate practical knowledge of full-stack .NET
-
-development, software architecture, database management,
-
-security, automated testing, accessibility and agile
-
-software development.
+# containerization and agile project management.
 
